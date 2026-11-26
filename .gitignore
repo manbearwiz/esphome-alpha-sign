@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local settings (e.g. ALPHA_PORT)
+.env
+.env.*
+
+# Editors / OS
+.vscode/
+.idea/
+.vs/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Visual Studio build output (docs/ALPHAPROTOCOLEXAMPLENET)
+[Bb]in/
+[Oo]bj/
+*.suo
+*.user
