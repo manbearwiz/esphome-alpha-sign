@@ -7,8 +7,8 @@ For each color it shows:
 Amber = red + green LEDs together. A dot that looks green during amber has a dead
 red LED; one that looks red has a dead green LED.
 
-    python tools/alpha_pixels.py                          # port from $ALPHA_PORT
-    python tools/alpha_pixels.py --colors red --wait 30
+    alpha-pixels                          # port from $ALPHA_PORT
+    alpha-pixels --colors red --wait 30
 
 WARNING: rewrites the sign's memory configuration (erases stored messages).
 """
@@ -16,7 +16,8 @@ WARNING: rewrites the sign's memory configuration (erases stored messages).
 import argparse
 import time
 
-import alpha
+from .. import protocol as alpha
+from . import add_port_args, open_sign
 
 ROWS, COLS = 7, 120
 RULER = {"red": "green", "green": "red", "amber": "green"}
@@ -46,14 +47,14 @@ def write_verified(sign, command, read_cmd, expected, what, tries=3):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(prog="alpha-pixels", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--colors", nargs="+", choices=list(RULER), default=list(RULER))
     p.add_argument("--wait", type=float, default=15, help="seconds per pattern")
-    alpha.add_port_args(p)
+    add_port_args(p)
     args = p.parse_args()
 
-    with alpha.open_from_args(p, args) as port:
-        sign = alpha.Sign(port, gap=0.5)
+    with open_sign(p, args, gap=0.5) as sign:
         entries = [alpha.text_file_entry("A", 0x40)]
         for c in args.colors:
             entries += [alpha.dots_file_entry(LABELS[c], ROWS, COLS),

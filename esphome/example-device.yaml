@@ -1,0 +1,27 @@
+# One Alpha sign. Paste this into a new device in the ESPHome dashboard and change the two
+# substitutions. Everything else comes from alpha-sign.yaml in this repo (a remote package),
+# so a fix pushed there reaches each device the next time you click Install.
+# Secrets: see secrets.yaml.example.
+
+substitutions:
+  name: alpha-sign # becomes the hostname and the Home Assistant action prefix
+  friendly_name: Alpha Sign
+
+packages:
+  alpha_sign:
+    url: https://github.com/manbearwiz/hacking-alpha-sign
+    ref: master
+    files: [esphome/alpha-sign.yaml]
+    refresh: 0s # always fetch the latest; raise (e.g. 1d) once things settle
+
+api:
+  encryption:
+    key: !secret alpha_sign_api_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+# Anything below overrides the package, for example other UART pins:
+# uart:
+#   tx_pin: GPIO21

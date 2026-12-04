@@ -2,8 +2,8 @@
 
 Watch the sign and note which step codes (e.g. "S7", "C11") look wrong or blank.
 
-    python tools/alpha_demo.py                  # everything (~8 min), port from $ALPHA_PORT
-    python tools/alpha_demo.py strings fixed    # just some sections
+    alpha-demo                  # everything (~8 min), port from $ALPHA_PORT
+    alpha-demo strings fixed    # just some sections
 
 WARNING: the "strings" and "fixed" sections rewrite the sign's memory configuration,
 which erases every stored message. "beeps" and "tones" are loud and turn the speaker on.
@@ -12,14 +12,15 @@ which erases every stored message. "beeps" and "tones" are loud and turn the spe
 import argparse
 import time
 
-import alpha
-from alpha import (CALL_TIME, call_string, color, font, read_string, set_memory_config,
-                   string_file_entry, text_file_entry, tone, write_string, write_text)
+from .. import protocol as alpha
+from ..protocol import (CALL_TIME, call_string, color, font, read_string, set_memory_config,
+                        string_file_entry, text_file_entry, tone, write_string, write_text)
+from . import add_port_args, open_sign
 
 
 def step(sign, code, *parts, wait, **kw):
     label = " ".join(str(p) for p in parts if isinstance(p, str))
-    print(f"[{code}] {label} ({kw.get('special') or kw.get('mode', 'hold')})", flush=True)
+    print(f"[{code}] {label} ({kw.get('mode', 'hold')})", flush=True)
     sign.send(write_text(f"{code} ", *parts, **kw))
     time.sleep(wait)
 
@@ -31,7 +32,7 @@ def modes(sign, wait):
 
 def specials(sign, wait):
     for i, name in enumerate(alpha.SPECIALS, 1):
-        step(sign, f"S{i}", name.upper(), special=name, wait=wait + 3)
+        step(sign, f"S{i}", name.upper(), mode=name, wait=wait + 3)
 
 
 def colors(sign, wait):
@@ -107,17 +108,17 @@ SECTIONS = {"modes": modes, "specials": specials, "colors": colors, "fonts": fon
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(prog="alpha-demo", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("sections", nargs="*", help=f"any of: {' '.join(SECTIONS)} (default: all)")
     p.add_argument("--wait", type=float, default=7, help="seconds per step")
-    alpha.add_port_args(p)
+    add_port_args(p)
     args = p.parse_args()
     unknown = set(args.sections) - set(SECTIONS)
     if unknown:
         p.error(f"unknown section(s): {', '.join(sorted(unknown))}")
 
-    with alpha.open_from_args(p, args) as port:
-        sign = alpha.Sign(port)
+    with open_sign(p, args) as sign:
         for name in args.sections or SECTIONS:
             print(f"=== {name} ===", flush=True)
             SECTIONS[name](sign, args.wait)

@@ -1,0 +1,43 @@
+"""Keep the ESPHome side in step with src/alpha_sign/codes.py."""
+
+from pathlib import Path
+
+import yaml
+
+from alpha_sign import codes
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = ROOT / "esphome" / "alpha-sign.yaml"
+HEADER = ROOT / "esphome" / "components" / "alpha_sign" / "alpha_sign.h"
+
+
+class _EsphomeLoader(yaml.SafeLoader):
+    """Reads ESPHome YAML, treating its tags (!secret, !lambda, !include ...) as plain values."""
+
+
+_EsphomeLoader.add_multi_constructor("!", lambda loader, suffix, node: None)
+
+
+def _selects():
+    config = yaml.load(PACKAGE.read_text(encoding="utf-8"), Loader=_EsphomeLoader)
+    return {s["name"]: s["options"] for s in config["select"]}
+
+
+def test_mode_select_lists_every_mode():
+    assert sorted(_selects()["Mode"]) == sorted(codes.all_modes())
+
+
+def test_color_select_lists_every_color():
+    assert sorted(_selects()["Color"]) == sorted(codes.COLORS)
+
+
+def test_header_has_no_hand_written_tables():
+    # The tables are generated from codes.py by the component's __init__.py.
+    header = HEADER.read_text(encoding="utf-8")
+    assert "MODES[] = ALPHA_SIGN_MODES" in header
+    assert '{"rotate"' not in header
+
+
+def test_package_has_no_secrets():
+    # Devices supply Wi-Fi and the API key; the shared package must not reference them.
+    assert "!secret" not in PACKAGE.read_text(encoding="utf-8")

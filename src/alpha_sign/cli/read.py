@@ -1,12 +1,13 @@
 """Read status from an Alpha sign (read-only; changes nothing on the sign).
 
-    python tools/alpha_read.py                 # uses $ALPHA_PORT
-    python tools/alpha_read.py --port COM3 --raw
+    alpha-read                 # uses $ALPHA_PORT
+    alpha-read --port COM3 --raw
 """
 
 import argparse
 
-import alpha
+from .. import protocol as p
+from . import add_port_args, open_sign
 
 READS = [
     ('"', "general info"),
@@ -22,15 +23,14 @@ READS = [
 
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--raw", action="store_true", help="print raw reply bytes too")
-    alpha.add_port_args(p)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(prog="alpha-read", description=__doc__)
+    parser.add_argument("--raw", action="store_true", help="print raw reply bytes too")
+    add_port_args(parser)
+    args = parser.parse_args()
 
-    with alpha.open_from_args(p, args) as port:
-        sign = alpha.Sign(port)
+    with open_sign(parser, args) as sign:
         for label, name in READS:
-            replies, raw = sign.query(alpha.read_special(label))
+            replies, raw = sign.query(p.read_special(label))
             if replies:
                 for data, ok in replies:
                     print(f"{name:26} {data!r}{'' if ok else '  (BAD CHECKSUM)'}")

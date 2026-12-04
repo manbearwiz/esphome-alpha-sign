@@ -41,12 +41,19 @@ Every script takes `--port` (default `$ALPHA_PORT`), `--baud` and `--framing`.
 
 [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) runs a sign from a Seeed XIAO ESP32-C6 and a MAX3232 RS-232 level shifter (bench wiring is in [PLAN.md](PLAN.md), phase C2). It gives Home Assistant a message box, mode and color pickers, a display on/off switch, a speaker switch, a "sign online" sensor, and it keeps the sign's clock set, including after a power cut.
 
-1. In the ESPHome dashboard, create a device and replace its YAML with `alpha-sign.yaml`. The protocol helpers ([esphome/components/alpha_sign](esphome/components/alpha_sign)) are pulled from this repo as an external component, so there's nothing else to copy.
+The config is split in two:
+
+- [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) is a **remote package** with all the logic. Devices pull it from this repo, so a fix pushed here reaches every sign the next time you click Install.
+- [esphome/example-device.yaml](esphome/example-device.yaml) is what you paste into the dashboard: a name, Wi-Fi, the API key and a pointer to the package (about 25 lines). Anything you add to it overrides the package, for example other UART pins.
+
+1. In the ESPHome dashboard, create a device and replace its YAML with `example-device.yaml`. Change `name` and `friendly_name`. The protocol helpers ([esphome/components/alpha_sign](esphome/components/alpha_sign)) are also pulled from this repo, so there's nothing else to copy.
 2. Add the keys from [secrets.yaml.example](esphome/secrets.yaml.example) to your ESPHome secrets.
 3. Flash once over USB (ESPHome dashboard → Install → Plug into this computer), then over Wi-Fi after that.
 4. Home Assistant finds the device; adopt it with the API key from your secrets.
 
-To run several signs, change `name` and `friendly_name` under `substitutions:` for each copy.
+For more signs, add one device per sign with its own `name`. To move an existing device to the package, keep its `name` so Home Assistant sees the same device.
+
+The mode and color codes live in one place, [alpha_codes.py](esphome/components/alpha_sign/alpha_codes.py). The component's `__init__.py` turns them into C++ tables at compile time, and `tools/alpha.py` imports the same file.
 
 ### Using it from automations
 

@@ -7,6 +7,7 @@
 #include <string>
 
 #include "esphome/components/uart/uart.h"
+#include "esphome/core/defines.h"  // ALPHA_SIGN_MODES and ALPHA_SIGN_COLORS (generated)
 
 namespace alpha_sign {
 
@@ -17,24 +18,10 @@ struct Code {
   const char *code;
 };
 
-// Display modes. Special modes are "n" + code. Names match tools/alpha.py.
-static const Code MODES[] = {
-    {"rotate", "a"},       {"hold", "b"},          {"flash", "c"},          {"roll-up", "e"},
-    {"roll-down", "f"},    {"roll-left", "g"},     {"roll-right", "h"},     {"wipe-up", "i"},
-    {"wipe-down", "j"},    {"wipe-left", "k"},     {"wipe-right", "l"},     {"scroll", "m"},
-    {"auto", "o"},         {"roll-in", "p"},       {"roll-out", "q"},       {"wipe-in", "r"},
-    {"wipe-out", "s"},     {"compressed-rotate", "t"},
-    {"twinkle", "n0"},     {"sparkle", "n1"},      {"snow", "n2"},          {"interlock", "n3"},
-    {"switch", "n4"},      {"starburst", "n7"},    {"welcome", "n8"},       {"slot-machine", "n9"},
-    {"cycle-colors", "nC"}, {"thank-you", "nS"},   {"no-smoking", "nU"},    {"dont-drink-drive", "nV"},
-    {"running-animal", "nW"}, {"fireworks", "nX"}, {"turbo-car", "nY"},     {"cherry-bomb", "nZ"},
-};
-
-static const Code COLORS[] = {
-    {"auto", "C"},      {"red", "1"},       {"green", "2"},     {"amber", "3"},
-    {"dim-red", "4"},   {"dim-green", "5"}, {"brown", "6"},     {"orange", "7"},
-    {"yellow", "8"},    {"rainbow1", "9"},  {"rainbow2", "A"},  {"mix", "B"},
-};
+// Display modes (special modes are "n" + code) and colors. Generated from src/alpha_sign/codes.py by
+// this component's __init__.py, which writes them into defines.h as ALPHA_SIGN_MODES/_COLORS.
+static const Code MODES[] = ALPHA_SIGN_MODES;
+static const Code COLORS[] = ALPHA_SIGN_COLORS;
 
 template<size_t N> const char *lookup(const Code (&table)[N], const std::string &name, const char *fallback) {
   for (const auto &c : table)

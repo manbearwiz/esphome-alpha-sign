@@ -1,11 +1,13 @@
 # Alpha 220C sign on a Seeed XIAO ESP32-C6 + RS-232 level shifter (MAX3232).
-# Paste this into a new device in the ESPHome dashboard. The protocol helpers (alpha_sign.h)
-# are fetched from GitHub as an external component. Secrets: see secrets.yaml.example.
+# This is a remote package: devices pull it from GitHub, so don't paste it into the dashboard.
+# Each device's own YAML (see example-device.yaml) sets the name, Wi-Fi and API key, and can
+# override anything here. The protocol helpers (components/alpha_sign) are fetched the same way.
+# Keep this file free of secrets and of anything specific to one device.
 #
 # Wiring: XIAO D6 (GPIO16, TX) -> shifter TTL T1 in; XIAO D7 (GPIO17, RX) <- shifter TTL R1 out;
 # shifter VCC = XIAO 3V3. RS-232 T1 out -> sign RJ12 pin 3, R1 in <- pin 4, GND -> pin 1.
 
-substitutions:
+substitutions: # defaults; each device sets its own
   name: alpha-sign
   friendly_name: Alpha Sign
 
@@ -35,9 +37,7 @@ esp32:
 logger:
   hardware_uart: USB_SERIAL_JTAG # keep logs on USB, off the sign's UART
 
-api:
-  encryption:
-    key: !secret alpha_sign_api_key
+api: # the device's YAML adds the encryption key
   # Home Assistant actions: esphome.<name>_show_message and esphome.<name>_beep
   # (with the default name: esphome.alpha_sign_show_message).
   actions:
@@ -97,10 +97,6 @@ api:
 ota:
   - platform: esphome
     encryption: {} # reuses the api key
-
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
 
 # The sign: 9600 baud, 8N1. (The chip's boot ROM also prints a few lines on these pins at
 # power-up; the sign ignores them because they aren't valid packets.)
@@ -261,7 +257,7 @@ select:
     options: [rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right,
               wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in,
               wipe-out, compressed-rotate, twinkle, sparkle, snow, interlock, switch,
-              starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking,
+              slide, spray, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking,
               dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb]
     on_value:
       - lambda: id(sign_mode) = x;

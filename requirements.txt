@@ -1,2 +1,0 @@
-pyserial>=3.5   # normal serial ports (COM3, /dev/ttyUSB0)
-pyusb>=1.2      # only for --port pl2303 (raw-USB PL2303 driver); also needs libusb

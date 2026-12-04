@@ -1,0 +1,68 @@
+"""Protocol tests: byte-exact packets that are known to work on an Alpha 220C."""
+
+from datetime import datetime
+
+import pytest
+
+from alpha_sign import protocol as p
+
+
+def test_packet_framing():
+    assert p.packet(b"E!00") == b"\x00" * 5 + b"\x01Z00\x02E!00\x04"
+
+
+def test_write_text_with_color_and_special_mode():
+    cmd = p.write_text(p.color("red"), "HI", mode="fireworks")
+    assert cmd == b"AA\x1b nX\x1c1HI"
+
+
+def test_write_text_plain_mode_and_label():
+    assert p.write_text("X", mode="hold", label="B") == b"AB\x1b bX"
+
+
+def test_unknown_mode_raises():
+    with pytest.raises(KeyError):
+        p.write_text("X", mode="nope")
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("GOOD|MORNING", b"GOOD\x0cMORNING"),
+    ("A\r\nB", b"A\x0cB"),
+    ("café", b"caf?"),
+    ("tab\there", b"tab?here"),
+])
+def test_printable(text, expected):
+    assert p.printable(text) == expected
+
+
+def test_clock_commands():
+    dt = datetime(2026, 12, 3, 7, 5)  # a Thursday
+    assert p.set_time(dt) == b"E 0705"
+    assert p.set_date(dt) == b"E;120326"
+    assert p.set_day_of_week(dt) == b"E&5"  # 1 = Sunday
+
+
+def test_speaker_and_tone():
+    assert p.speaker(True) == b"E!00"
+    assert p.speaker(False) == b"E!FF"
+    assert p.tone("beeps") == b"E(1"
+    assert p.tone("custom", freq=0x40, duration=3, repeat=2) == b"E(2403" + b"2"
+
+
+def _reply(data):
+    body = p.STX + data + p.ETX
+    return b"\x00" * 5 + p.SOH + b"000" + body + f"{sum(body) & 0xFFFF:04X}".encode() + p.EOT
+
+
+def test_parse_reply_good_checksum():
+    assert p.parse_reply(_reply(b"E;120326")) == [(b"E;120326", True)]
+
+
+def test_parse_reply_bad_checksum():
+    raw = _reply(b"E;120326").replace(b"E;12", b"E;13")
+    assert p.parse_reply(raw) == [(b"E;130326", False)]
+
+
+def test_parse_reply_ignores_noise_and_finds_every_frame():
+    raw = b"junk" + _reply(b"E;010198") + _reply(b"E!00")
+    assert [d for d, ok in p.parse_reply(raw) if ok] == [b"E;010198", b"E!00"]

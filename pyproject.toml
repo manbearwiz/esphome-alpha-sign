@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "alpha-sign"
+version = "0.1.0"
+description = "Drive Alpha LED signs (Alpha 220C and friends) over RS-232: Python library, CLI and ESPHome component"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["pyserial>=3.5"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Hardware",
+    "Topic :: Home Automation",
+]
+
+[project.optional-dependencies]
+pl2303 = ["pyusb>=1.2"]  # raw-USB driver for PL2303 adapters no OS driver will run; also needs libusb
+dev = ["pytest>=7", "pyyaml>=6"]
+
+[project.scripts]
+alpha-send = "alpha_sign.cli.send:main"
+alpha-read = "alpha_sign.cli.read:main"
+alpha-pixels = "alpha_sign.cli.pixels:main"
+alpha-demo = "alpha_sign.cli.demo:main"
+
+[project.urls]
+Source = "https://github.com/manbearwiz/hacking-alpha-sign"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/alpha_sign"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/alpha_sign", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

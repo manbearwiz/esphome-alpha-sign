@@ -185,6 +185,7 @@ First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the prot
 - [x] Adopt in Home Assistant, then check the clock sync and "Send test message". 2026-12-03: adopted; HA time synced and the sign's date poll changed from `E;010898` to `E;120326`; test message, Message text, Color select and Speaker switch all work from HA.
 - [x] HA actions `show_message(message, mode?, color?, seconds?)` (temporary messages revert to the Message box) and `beep`. Works on the bench (2026-12-03). Note: `text` is a reserved ESPHome name, and action strings arrive as `StringRef` (use `.str()`).
 - [ ] Display switch (off = blank page; the 220C has no standby command, and dimming (`E/`, `E@`) is only on Solar/Eclipse signs). Added; not yet checked on the sign.
+- [ ] Remote package: `alpha-sign.yaml` is pulled from GitHub; devices paste `example-device.yaml`. Mode/color codes generated from `alpha_codes.py` (shared with `tools/alpha.py`) via ESPHome codegen. Validated and code-generated locally; not yet compiled or moved onto the bench device.
 - [ ] Later: `set_string(slot, text)` for STRING files, inline colors in the message, and memory config.
 
 ### C4. Home Assistant
