@@ -1,37 +1,21 @@
-# hacking-alpha-sign
+# esphome-alpha-sign
 
-Give an old **Alpha LED sign** a second life: send it messages from Python, or put it on your Wi-Fi and drive it from **Home Assistant**.
+Put an old **Alpha or BetaBrite LED sign** on your Wi-Fi and drive it from **Home Assistant**: an ESPHome component and config for a $15 ESP32 controller that plugs into the sign's data jack, and can run on the sign's own power.
 
 Alpha signs (made by Adaptive Micro Systems of Milwaukee, which also made the BetaBrite) were everywhere in the '90s and 2000s: theaters, shops, offices. They're built like tanks and turn up cheap secondhand. They all speak the same serial protocol over a phone-style RJ12 jack, so a few dollars of parts is enough to control one.
 
 Everything here was built and tested on an **Alpha 220C** (one line, 120 × 7 pixels, red/green/amber). Other Alpha and BetaBrite signs use the same protocol and will probably work.
 
-## Pick your path
+## What you get in Home Assistant
 
-| | You need | Start here |
-|---|---|---|
-| **From a computer** (Windows, Mac, Linux, Raspberry Pi) | A USB-to-RS-232 adapter, a DB9-to-RJ12 modular adapter, a 6-wire RJ12 cord | [Wiring](docs/wiring.md#from-a-pc-usb-serial-adapter), then the [Python library](docs/python.md) |
-| **From Home Assistant** | An ESP32 (XIAO ESP32-C6), a MAX3232 level shifter, an RJ12 breakout: about $15 per sign. It can run on power from the sign. | [Parts](docs/parts.md), [wiring](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart), then [ESPHome](docs/esphome.md) |
-
-## Quick start: Python
-
-```sh
-pip install "alpha-sign @ git+https://github.com/manbearwiz/hacking-alpha-sign"
-alpha-send --port COM3 "HELLO|WORLD" --mode hold --color green
-```
-
-```python
-from alpha_sign import Sign
-
-with Sign.open("/dev/ttyUSB0") as sign:
-    sign.show("DOORBELL", mode="flash", color="red")
-```
-
-## Quick start: Home Assistant
-
-Paste [esphome/example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config comes from this repo. Then, from any automation:
+- A **Message** box, with `|` for page breaks and tags like `{red}HOT {green}DOGS` or `{flash}SALE{/flash}`
+- **Mode** and **Color** pickers: scroll, flash, fireworks, rainbow and 30-odd more
+- A **Display** on/off switch, a **Speaker** switch and a **Sign online** sensor
+- Actions for automations: timed alerts on top of the normal message, and beeps
+- The sign's clock kept set from Home Assistant, even after a power cut
 
 ```yaml
+# Doorbell: flash "DOORBELL" in red for 30 seconds, then back to the normal message
 action: esphome.alpha_sign_show_message
 data:
   message: DOORBELL
@@ -40,12 +24,29 @@ data:
   seconds: 30
 ```
 
-You also get a message box, mode and color pickers, a display on/off switch, a speaker switch and a "sign online" sensor, and the sign's clock is kept set, even after a power cut.
+## Build one
+
+1. **Parts** ([parts.md](docs/parts.md)): a Seeed XIAO ESP32-C6, a MAX3232 RS-232 level shifter, an RJ12 breakout and a 6-wire RJ12 cord. About $15 per sign.
+2. **Wiring** ([wiring.md](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart)): breadboard it first, then solder it ([perfboard.md](docs/perfboard.md)).
+3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
+
+## Bench test from a PC (optional)
+
+Before building the controller, you can check a sign from a computer with a USB-to-RS-232 adapter and a DB9-to-RJ12 modular adapter ([wiring](docs/wiring.md#from-a-pc-usb-serial-adapter)). The bench tools read its status, test every LED and tour its features:
+
+```sh
+pip install "alpha-sign @ git+https://github.com/manbearwiz/esphome-alpha-sign"
+alpha-read --port COM3                 # firmware, clock, memory: proves both directions work
+alpha-send --port COM3 "HELLO|WORLD" --mode hold --color green
+alpha-pixels --port COM3               # dead-pixel test
+```
+
+See [python.md](docs/python.md). The same package is a small Python library too, if you'd rather script a sign directly.
 
 ## Docs
 
 - [wiring.md](docs/wiring.md): the sign's RJ12 pinout, the cord, PC and ESP32 wiring
-- [python.md](docs/python.md): the library and the `alpha-send`, `alpha-read`, `alpha-pixels`, `alpha-demo` commands, plus Raspberry Pi notes
+- [python.md](docs/python.md): the PC bench tools (`alpha-read`, `alpha-send`, `alpha-pixels`, `alpha-demo`) and the Python library, plus Raspberry Pi notes
 - [esphome.md](docs/esphome.md): the ESP32 controller, Home Assistant entities and actions, powering it from the sign
 - [parts.md](docs/parts.md): tested parts with part numbers, and alternatives
 - [perfboard.md](docs/perfboard.md): a soldered layout for the ESP32 controller

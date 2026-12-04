@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "alpha-sign"
 version = "0.1.0"
-description = "Drive Alpha LED signs (Alpha 220C and friends) over RS-232: Python library, CLI and ESPHome component"
+description = "Bench tools and a small library for Alpha / BetaBrite LED signs over RS-232 (companion to the esphome-alpha-sign ESPHome component)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -27,7 +27,7 @@ alpha-pixels = "alpha_sign.cli.pixels:main"
 alpha-demo = "alpha_sign.cli.demo:main"
 
 [project.urls]
-Source = "https://github.com/manbearwiz/hacking-alpha-sign"
+Source = "https://github.com/manbearwiz/esphome-alpha-sign"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/alpha_sign"]

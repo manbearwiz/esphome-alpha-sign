@@ -9,7 +9,7 @@ substitutions:
 
 packages:
   alpha_sign:
-    url: https://github.com/manbearwiz/hacking-alpha-sign
+    url: https://github.com/manbearwiz/esphome-alpha-sign
     ref: master
     files: [esphome/alpha-sign.yaml]
     refresh: 0s # always fetch the latest; raise (e.g. 1d) once things settle

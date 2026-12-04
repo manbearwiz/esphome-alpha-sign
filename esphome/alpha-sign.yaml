@@ -21,7 +21,7 @@ esphome:
       - script.execute: poll_sign
 
 external_components:
-  - source: github://manbearwiz/hacking-alpha-sign@master
+  - source: github://manbearwiz/esphome-alpha-sign@master
     components: [alpha_sign]
     refresh: 0s # always pull the latest while we're developing; raise to 1d later
 

@@ -49,7 +49,7 @@ jobs:
       - name: Make a local test device
         run: |
           mkdir ci
-          sed "s#- source: github://manbearwiz/hacking-alpha-sign@master#- source: { type: local, path: $GITHUB_WORKSPACE/esphome/components }#" \
+          sed "s#- source: github://manbearwiz/esphome-alpha-sign@master#- source: { type: local, path: $GITHUB_WORKSPACE/esphome/components }#" \
             esphome/alpha-sign.yaml > ci/alpha-sign.yaml
           grep -q "type: local" ci/alpha-sign.yaml
           python - <<'EOF'

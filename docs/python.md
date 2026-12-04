@@ -1,11 +1,11 @@
-# Python library and command-line tools
+# PC bench tools and Python library
 
-`alpha_sign` drives a sign from anything that runs Python 3.10+ and has a serial port: a Windows PC, a Mac, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md)).
+Check a sign from a computer before building the ESP32 controller: read its status, test every LED, try every mode and color. The same package is a small Python library for scripting a sign directly. It runs on anything with Python 3.10+ and a serial port: Windows, Mac, Linux, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md#from-a-pc-usb-serial-adapter)).
 
 ## Install
 
 ```sh
-pip install "alpha-sign @ git+https://github.com/manbearwiz/hacking-alpha-sign"
+pip install "alpha-sign @ git+https://github.com/manbearwiz/esphome-alpha-sign"
 ```
 
 That installs the library and four commands. The only dependency is `pyserial`.
@@ -82,7 +82,7 @@ To keep using the PL2303, pass it into WSL and use the library's raw-USB driver 
 1. One-time setup:
    - In Windows: `winget install dorssel.usbipd-win`.
    - Find the adapter's BUSID (`067b:2303`) with `usbipd list`, then run `usbipd bind --busid <BUSID>` as admin.
-   - In WSL: `sudo apt install libusb-1.0-0`, then install the library with the extra: `pip install "alpha-sign[pl2303] @ git+https://github.com/manbearwiz/hacking-alpha-sign"`.
+   - In WSL: `sudo apt install libusb-1.0-0`, then install the library with the extra: `pip install "alpha-sign[pl2303] @ git+https://github.com/manbearwiz/esphome-alpha-sign"`.
 2. Each session, in Windows: `wsl -e true` to make sure WSL is running, then `usbipd attach --wsl --busid <BUSID>`. WSL drops the device when it goes idle, so re-run this whenever the port goes missing.
 3. In WSL, use the port name `pl2303`:
    ```sh
@@ -93,8 +93,8 @@ To keep using the PL2303, pass it into WSL and use the library's raw-USB driver 
 ## Developing
 
 ```sh
-git clone https://github.com/manbearwiz/hacking-alpha-sign
-cd hacking-alpha-sign
+git clone https://github.com/manbearwiz/esphome-alpha-sign
+cd esphome-alpha-sign
 pip install -e ".[dev]"
 pytest
 ```
