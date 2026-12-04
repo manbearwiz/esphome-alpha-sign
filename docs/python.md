@@ -1,6 +1,6 @@
 # Python library and command-line tools
 
-`alpha_sign` drives a sign from anything that runs Python 3.9+ and has a serial port: a Windows PC, a Mac, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md)).
+`alpha_sign` drives a sign from anything that runs Python 3.10+ and has a serial port: a Windows PC, a Mac, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md)).
 
 ## Install
 
