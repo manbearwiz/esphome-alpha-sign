@@ -36,6 +36,17 @@ export ALPHA_PORT=/dev/ttyUSB0        # PowerShell: $env:ALPHA_PORT = "COM3"
 
 Every script takes `--port` (default `$ALPHA_PORT`), `--baud` and `--framing`.
 
+## ESPHome (Home Assistant)
+
+[esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) runs a sign from a Seeed XIAO ESP32-C6 and a MAX3232 RS-232 level shifter (bench wiring is in [PLAN.md](PLAN.md), phase C2). It gives Home Assistant a message box, mode and color pickers, a speaker switch, a "sign online" sensor, and it keeps the sign's clock set, including after a power cut.
+
+1. In the ESPHome dashboard, create a device and replace its YAML with `alpha-sign.yaml`. The protocol helpers ([esphome/components/alpha_sign](esphome/components/alpha_sign)) are pulled from this repo as an external component, so there's nothing else to copy.
+2. Add the keys from [secrets.yaml.example](esphome/secrets.yaml.example) to your ESPHome secrets.
+3. Flash once over USB (ESPHome dashboard → Install → Plug into this computer), then over Wi-Fi after that.
+4. Home Assistant finds the device; adopt it with the API key from your secrets.
+
+To run several signs, change `name` and `friendly_name` under `substitutions:` for each copy.
+
 ### Prolific PL2303TA adapters on Windows 11
 
 Prolific's Windows 11 driver refuses older PL2303TA chips (the device shows up as *"PL2303TA DO NOT SUPPORT WINDOWS 11…"* and the COM port won't open). The easiest fix is an FTDI, CH340 or CP2102 USB-to-RS232 adapter. To keep using the PL2303 instead, pass it into WSL and use the raw-USB driver in `tools/pl2303.py` (the stock WSL kernel has no `pl2303` module):

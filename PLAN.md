@@ -110,26 +110,57 @@ Skip this if Phase C follows soon.
 
 ### C1. Parts (per sign, plus one spare)
 
-- [ ] ESP32 dev board (classic DevKit, C3 or S3; any of them has a spare UART): ~$5
-- [ ] MAX3232 RS-232 module, 3.3V-compatible: ~$2
-- [ ] RJ12 6P6C breakout, or a straight cord cut in half: ~$2
-- [ ] USB power supply and a small enclosure. Plan on powering the ESP32 separately, because the sign's 200 mA from pin 6 isn't enough for Wi-Fi.
+**See [docs/hardware-options.md](docs/hardware-options.md)** for the vetted parts, power budget, end-game form factors and the recommended first order. The generic list below is the short version.
+
+Prices are rough (cheaper in multi-packs from AliExpress, faster from Amazon).
+
+**Per sign**
+
+| Qty | Part | ~Cost | Notes |
+|---|---|---|---|
+| 1 | **Seeed Studio XIAO ESP32-C6** (chosen) | $5–7 | Tiny, USB-C, u.FL jack for an external antenna, Wi-Fi 6 plus Thread. ESPHome supports it via ESP-IDF. Alternatives: ESP32-WROOM-32 DevKit or ESP32-C3 SuperMini. Avoid ESP8266 (only one usable UART). |
+| 0–1 | *Optional:* 2.4 GHz u.FL antenna for the XIAO | $2–4 | Only if a sign ends up far from the Wi-Fi router. |
+| 1 | **MAX3232** RS-232 module with header pins | $1–3 | Must be **MAX3232** (works at 3.3V), **not MAX232** (5V only). Skip the DB9 versions; header pins wire straight to the RJ12 breakout. |
+| 1 | RJ12 **6P6C** breakout board with screw terminals | $1–3 | Must be 6-pin (6P6C), not 4-pin RJ11. |
+| 1 | Short **6-wire, straight-through** RJ12 cord (1–3 ft) | $2–4 | Check it has 6 wires and isn't reversed (see A1). |
+| 1 | 5V USB power supply (1A+) and a USB cable to match the board | $3–6 | The sign's pin 6 (+5V, 200 mA) is too weak for Wi-Fi peaks. |
+| 1 | Small enclosure (~70×45×25 mm) plus Velcro or double-sided tape | $1–3 | To mount on the back of the sign. |
+
+**One-time / bench**
+
+| Qty | Part | ~Cost | Notes |
+|---|---|---|---|
+| 1 | Breadboard + Dupont jumper wires (M-M, M-F, F-F) | $5–8 | For prototyping before soldering. |
+| 1 | Data-capable USB cable for flashing | — | Charge-only cables fail silently. |
+| — | Soldering iron, solder, heat-shrink | — | If you don't have them. |
+| — | Multimeter | — | If you don't have one. |
+| 1 | *Optional:* FTDI or CH340 USB-to-RS232 adapter | $10–15 | Retires the PL2303/WSL workaround for bench testing. |
+| 1–2 | *Optional:* **MAX3485** RS-485 module (3.3V; **not** MAX485) | $1–3 | Only to test chaining several signs on one ESP32 (RS-485 on RJ12 pins 2/5; may need an internal switch set in the sign). |
+
+Buy one spare ESP32 and one spare MAX3232; they're cheap and the spare doubles as the bench unit.
 
 ### C2. Bench wiring
 
-- [ ] Wire the ESP32 to the MAX3232 to the RJ12:
-  - ESP32 TX → MAX3232 T1IN; T1OUT → RJ pin 3 (sign RXD)
-  - RJ pin 4 (sign TXD) → MAX3232 R1IN; R1OUT → ESP32 RX
-  - GND → RJ pin 1
-- [ ] Loopback-test the MAX3232 side before connecting the sign.
+Bench parts: XIAO ESP32-C6 (pre-soldered), Adafruit RS232 Pal, SparkFun RJ11 breakout + jack, on a breadboard.
+
+- [ ] Find pins 1 and 6 on the RJ11 breakout with a meter (sign on, cord plugged in, nothing else wired): +5 V is pin 6 against pin 1. With standard phone colors (B=2, R=3, G=4, Y=5), expect pin 6 next to Y and pin 1 next to B.
+- [ ] Wire it:
+  - XIAO 3V3 → Pal Vin; XIAO GND, Pal GND and breakout pin 1 → ground rail
+  - XIAO D6 (GPIO16, TX) → Pal LV T1; XIAO D7 (GPIO17, RX) ← Pal LV R1
+  - Pal HV T1 → breakout pin 3 (sign RXD); Pal HV R1 ← breakout pin 4 (sign TXD)
+  - Leave Pal V+/V−, both T2/R2, and breakout pins 2, 5, 6 unconnected.
 
 ### C3. ESPHome firmware
 
-- [ ] `uart:` at the baud and framing found in A2.
-- [ ] Port the packet builder into a C++ header included from a lambda.
-- [ ] `api: actions:` so HA can call `show_message(text, mode, color)`, `set_string(slot, text)`, `set_time`, `beep` and `clear`.
-- [ ] On boot / API connect: allocate memory and set the clock from HA's time.
-- [ ] (Optional) Parse the sign's replies into a "sign online" binary sensor.
+First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the protocol helpers in an external component, [esphome/components/alpha_sign](esphome/components/alpha_sign), that the dashboard fetches from GitHub. Not yet flashed.
+
+- [x] `uart:` at 9600 8N1 on GPIO16/17; logs kept on USB.
+- [x] Packet builder ported to a C++ header; all writes go through one queued script with a 300 ms gap.
+- [x] HA entities: Message (text), Mode and Color (selects), Speaker (switch), Send test message / Sync clock / Beep / Restart (buttons), Sign online (binary sensor), Wi-Fi signal.
+- [x] Clock set from HA time on connect and hourly (time, date, day of week).
+- [x] Polls the sign's date every 60 s: no reply → Sign online off; 01/01/98 → power was cut, so it restores the clock and speaker.
+- [ ] Flash it and test on the bench.
+- [ ] Later: `api: actions:` for STRING files (`set_string(slot, text)`), inline colors in the message, and memory config.
 
 ### C4. Home Assistant
 
@@ -150,9 +181,13 @@ Skip this if Phase C follows soon.
 
 ## Open questions
 
-- Where does HA run (HA OS on a Pi or NUC, Docker…), and how close is it to where the signs will go?
-- Where will the signs be mounted? This decides one ESP32 per sign vs. an RS-485 bus.
+- Where does HA run (HA OS on a Pi or NUC, Docker…), and is there a Thread border router?
 - How many signs are there in total, and do they all work?
+
+## Decisions
+
+- **2026-11-26:** Build **one sign** first. Signs will be spread out, so it's **one ESP32 per sign** over RS-232; the RS-485 bus idea is shelved.
+- **2026-11-26:** Use a **XIAO ESP32-C6** on **Wi-Fi**. **Matter is out:** it has no text-display device type, so HA couldn't send arbitrary text. **Thread** (ESPHome over OpenThread on the C6) is possible later if Wi-Fi reach is a problem, but it needs a Thread border router and is less mature.
 
 ## Notes / results
 

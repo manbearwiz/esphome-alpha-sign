@@ -21,3 +21,7 @@ Thumbs.db
 [Oo]bj/
 *.suo
 *.user
+
+# ESPHome (secrets and build output)
+esphome/secrets.yaml
+esphome/.esphome/
