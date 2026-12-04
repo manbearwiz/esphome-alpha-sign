@@ -69,7 +69,7 @@ Only `message` is required. An unknown mode or color falls back to rotate / auto
 
 - **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb.
 - **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.
-- **Text:** printable ASCII only, up to 125 characters; anything else shows as `?`.
+- **Text:** printable ASCII only, up to 125 characters; anything else shows as `?`. A `|` or a newline starts a new page (the sign's 0CH code), so `GOOD|MORNING` shows "GOOD", then "MORNING", each centered. This works in the Message box too.
 
 ### Prolific PL2303TA adapters on Windows 11
 

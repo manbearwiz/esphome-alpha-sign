@@ -53,12 +53,21 @@ template<size_t N> bool known(const Code (&table)[N], const std::string &name) {
 inline bool is_mode(const std::string &name) { return known(MODES, name); }
 inline bool is_color(const std::string &name) { return known(COLORS, name); }
 
-// The sign only understands printable ASCII; anything else (control codes, UTF-8) becomes '?'.
+static const char NEW_PAGE = 0x0C;  // start the next screenful (its own centered page)
+
+// Make message text safe for the sign: '|' and newlines become page breaks, '\r' is dropped,
+// and anything else outside printable ASCII (control codes, UTF-8) becomes '?'.
 inline std::string printable(const std::string &text) {
   std::string out;
   out.reserve(text.size());
-  for (unsigned char ch : text)
-    out += (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '?';
+  for (unsigned char ch : text) {
+    if (ch == '|' || ch == '\n')
+      out += NEW_PAGE;
+    else if (ch == '\r')
+      continue;
+    else
+      out += (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '?';
+  }
   return out;
 }
 

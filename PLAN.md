@@ -156,6 +156,8 @@ Goal: one cable per sign. Pin 6 is +5 V, fused, rated 200 mA. The ESP32's averag
 
 Worst case: the sign's fuse opens (pin-6 power stops; data still works) or the sign resets (the firmware sees 01/01/98 and restores the clock). Neither damages anything, but if the fuse isn't self-resetting, that sign stays on USB power.
 
+2026-12-03: first try works: XIAO + Pal powered only from pin 6 with the 1000 µF capacitor, no USB. The 24 h soak (Uptime, Reset reason) is still to do.
+
 - [ ] Baseline on USB through the power meter: note the current idle and while sending messages and during an OTA update. Stop here if the average is above ~150 mA.
 - [ ] Flash the firmware with the Uptime and Reset reason sensors (already in alpha-sign.yaml), over Wi-Fi.
 - [ ] Unplug the sign from mains **and** unplug USB from the XIAO. Never connect both: the XIAO's 5V pin is tied to USB power, so the PC and the sign would back-feed each other.
