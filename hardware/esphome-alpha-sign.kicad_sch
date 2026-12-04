@@ -1526,356 +1526,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Jumper:SolderJumper_3_Bridged12"
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "JP"
-				(at -2.54 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SolderJumper_3_Bridged12"
-				(at 0 2.794 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 -15.24 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "3-pole Solder Jumper, pins 1+2 closed/bridged"
-				(at 0 -12.7 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Solder Jumper SPDT"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "SolderJumper*Bridged12*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "SolderJumper_3_Bridged12_0_1"
-				(polyline
-					(pts
-						(xy -2.54 0) (xy -2.032 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.016 1.016) (xy -1.016 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -1.016 0.508)
-					(end -0.508 -0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(arc
-					(start -1.016 -1.016)
-					(mid -2.0276 0)
-					(end -1.016 1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(rectangle
-					(start -0.508 1.016)
-					(end 0.508 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -1.27) (xy 0 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(arc
-					(start 1.016 1.016)
-					(mid 2.0276 0)
-					(end 1.016 -1.016)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy 1.016 1.016) (xy 1.016 -1.016)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 0) (xy 2.032 0)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "SolderJumper_3_Bridged12_1_1"
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.54)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name "B"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Mechanical:MountingHole"
-			(pin_names
-				(offset 1.016)
-			)
-			(exclude_from_sim no)
-			(in_bom no)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "H"
-				(at 0 5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "MountingHole"
-				(at 0 3.175 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Mounting Hole without connection"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "mounting hole"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "MountingHole*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "MountingHole_0_1"
-				(circle
-					(center 0 0)
-					(radius 1.27)
-					(stroke
-						(width 1.27)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "esphome-alpha-sign:XIAO_ESP32C6"
 			(pin_names
 				(offset 1.016)
@@ -2347,7 +1997,7 @@
 		)
 		(uuid "76f5e39b-42c0-5892-8c6c-58112fd0b720")
 	)
-	(text "JP1/JP2 ship bridged 1-2 (sign RXD <- T1OUT, sign TXD -> R1IN). To swap TX/RX: cut both 1-2 bridges, bridge both 2-3."
+	(text "U1 uses its second channel (T2/R2) so the logic and RS-232 pins sit on opposite sides; T1IN is tied to GND."
 		(exclude_from_sim no)
 		(at 38.1 35.56 0)
 		(effects
@@ -2374,12 +2024,20 @@
 		(uuid "01a23842-3218-5ab4-aa50-3581de716c1b")
 	)
 	(no_connect
-		(at 119.38 106.68)
-		(uuid "09e536de-f611-5f93-b2ed-77770d00d203")
+		(at 160.02 101.6)
+		(uuid "1091e36c-26c8-5d52-9669-7c28341ab39e")
+	)
+	(no_connect
+		(at 160.02 91.44)
+		(uuid "31175e90-9459-5d51-869c-1ac4b82a9a68")
 	)
 	(no_connect
 		(at 78.74 88.9)
 		(uuid "33a0b0a8-076b-5c81-82c3-bfbfb6e76a99")
+	)
+	(no_connect
+		(at 119.38 101.6)
+		(uuid "3e5f193a-9a1f-5102-9c6a-26353db02167")
 	)
 	(no_connect
 		(at 48.26 93.98)
@@ -2388,10 +2046,6 @@
 	(no_connect
 		(at 48.26 86.36)
 		(uuid "549157e4-cef9-5741-b9bf-551c0d68cb73")
-	)
-	(no_connect
-		(at 160.02 96.52)
-		(uuid "570151e2-8043-56c5-a339-a063627f2886")
 	)
 	(no_connect
 		(at 48.26 83.82)
@@ -2404,10 +2058,6 @@
 	(no_connect
 		(at 238.76 91.44)
 		(uuid "8f04af36-de4f-52da-8d48-ccd9ab5f6ac5")
-	)
-	(no_connect
-		(at 160.02 106.68)
-		(uuid "94189ca3-70cb-5712-ba6f-e51772d46375")
 	)
 	(no_connect
 		(at 78.74 93.98)
@@ -2435,6 +2085,26 @@
 		)
 		(uuid "07872e91-d354-59a3-9dbf-cb90eca7c6ca")
 	)
+	(label "SIGN_TXD"
+		(at 160.02 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "08b6920d-a1e5-577b-b323-b327d54c9a7d")
+	)
+	(label "RX"
+		(at 119.38 106.68 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0c1356c3-94e7-5fe8-b32c-43a12c1f44de")
+	)
 	(label "V+"
 		(at 160.02 78.74 0)
 		(effects
@@ -2445,7 +2115,7 @@
 		)
 		(uuid "10b1b326-af17-5bfe-b273-a13057aee74b")
 	)
-	(label "GND"
+	(label "TX"
 		(at 119.38 96.52 180)
 		(effects
 			(font
@@ -2454,16 +2124,6 @@
 			(justify right bottom)
 		)
 		(uuid "13ffab69-278b-5e24-ab58-4bfd95d2287c")
-	)
-	(label "R1IN"
-		(at 185.42 104.14 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "1cf0e8d4-d65d-55b4-98bf-f01825509c10")
 	)
 	(label "GND"
 		(at 190.5 140.97 270)
@@ -2494,16 +2154,6 @@
 			(justify right bottom)
 		)
 		(uuid "2ba9d474-fd2f-5825-a258-e81c04b8d7bf")
-	)
-	(label "TX"
-		(at 165.1 160.02 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "3b5f24ae-1076-576f-8e59-49f1c67abc88")
 	)
 	(label "+3V3"
 		(at 139.7 58.42 90)
@@ -2595,16 +2245,6 @@
 		)
 		(uuid "73537718-60d9-5378-96a7-655efe007b32")
 	)
-	(label "T1OUT"
-		(at 195.58 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "76c38efa-73cf-555c-a58c-1f88ec307801")
-	)
 	(label "+3V3"
 		(at 114.3 133.35 90)
 		(effects
@@ -2615,16 +2255,6 @@
 		)
 		(uuid "77fe6715-ff6a-5d6f-b254-8a1c4bb467f5")
 	)
-	(label "RX"
-		(at 190.5 160.02 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "78990b0d-8c9a-53ae-90dc-34e6683b1f17")
-	)
 	(label "V-"
 		(at 160.02 86.36 0)
 		(effects
@@ -2634,16 +2264,6 @@
 			(justify left bottom)
 		)
 		(uuid "7e7dd45a-9d63-52f9-aca2-eb0eb1172458")
-	)
-	(label "T1OUT"
-		(at 160.02 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "82f889f7-63f1-548a-9c8f-531643fe9d8e")
 	)
 	(label "GND"
 		(at 238.76 93.98 0)
@@ -2665,16 +2285,6 @@
 		)
 		(uuid "867bb90c-4a1a-57d1-a3f9-1fbd047f95df")
 	)
-	(label "R1IN"
-		(at 160.02 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "8a7d22e4-6ea5-57c2-8b93-72c621ad4304")
-	)
 	(label "RX"
 		(at 78.74 96.52 0)
 		(effects
@@ -2684,16 +2294,6 @@
 			(justify left bottom)
 		)
 		(uuid "8ec985cd-2526-596d-8b64-9abee7692a58")
-	)
-	(label "RX"
-		(at 119.38 101.6 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "930cb502-909f-5f9b-950c-7ba87d64dce6")
 	)
 	(label "+5V"
 		(at 88.9 160.02 270)
@@ -2715,15 +2315,15 @@
 		)
 		(uuid "a06ad6d9-c18c-5866-bd4e-78f15445f476")
 	)
-	(label "R1IN"
-		(at 195.58 76.2 0)
+	(label "SIGN_RXD"
+		(at 160.02 96.52 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "a0a27df8-6e52-59f2-bb8c-dedf36e51c69")
+		(uuid "a510e393-378f-5c36-9efe-4622ea3ff50b")
 	)
 	(label "C2+"
 		(at 165.1 133.35 90)
@@ -2755,16 +2355,6 @@
 		)
 		(uuid "aa35b825-cece-51f7-a4f4-c4338604734e")
 	)
-	(label "GND"
-		(at 139.7 160.02 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "afa5c978-0d53-5717-983b-ea367b267f0e")
-	)
 	(label "+5V_SIGN"
 		(at 238.76 81.28 0)
 		(effects
@@ -2775,7 +2365,7 @@
 		)
 		(uuid "b307e0e2-fc34-5196-8e81-3ac1db50d080")
 	)
-	(label "+3V3"
+	(label "GND"
 		(at 114.3 160.02 270)
 		(effects
 			(font
@@ -2795,7 +2385,7 @@
 		)
 		(uuid "bb700a12-edc7-5242-8cb8-c178aebb8faa")
 	)
-	(label "TX"
+	(label "GND"
 		(at 119.38 91.44 180)
 		(effects
 			(font
@@ -2835,16 +2425,6 @@
 		)
 		(uuid "c8f40cef-c168-5291-9255-05ca135c66d5")
 	)
-	(label "SIGN_RXD"
-		(at 190.5 80.01 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "ce92bd13-af1f-5bb4-bd0f-6c2fa6d7ce97")
-	)
 	(label "+5V"
 		(at 78.74 81.28 0)
 		(effects
@@ -2864,26 +2444,6 @@
 			(justify left bottom)
 		)
 		(uuid "d2629047-bb0b-5ede-afd7-6eda86850651")
-	)
-	(label "SIGN_TXD"
-		(at 190.5 107.95 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "da584d37-693f-5e7b-aa39-e59452707875")
-	)
-	(label "T1OUT"
-		(at 185.42 76.2 180)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "dde17b5e-2695-577c-a60a-18c7086d6a1e")
 	)
 	(label "+5V_SIGN"
 		(at 63.5 160.02 270)
@@ -3132,88 +2692,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Jumper:SolderJumper_3_Bridged12")
-		(at 190.5 76.2 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "1d70c411-65a7-5c61-91aa-f3c80f1f3a9e")
-		(property "Reference" "JP1"
-			(at 187.96 78.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TX/RX swap"
-			(at 190.5 73.41 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels"
-			(at 190.5 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 76.2 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3796f4fd-f993-5c82-8753-a69f77eded68")
-		)
-		(pin "2"
-			(uuid "be94cbe0-3b9a-5585-aef5-5391388a9f09")
-		)
-		(pin "3"
-			(uuid "e591b13a-ce59-5ee9-9ebc-685cddb56d38")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "JP1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Connector:TestPoint")
 		(at 88.9 160.02 0)
 		(unit 1)
@@ -3387,164 +2865,6 @@
 			(project "esphome-alpha-sign"
 				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
 					(reference "C5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Jumper:SolderJumper_3_Bridged12")
-		(at 190.5 104.14 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2bb8813f-da38-579e-b9fd-b6e44bee99ad")
-		(property "Reference" "JP2"
-			(at 187.96 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TX/RX swap"
-			(at 190.5 101.35 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm_NumberLabels"
-			(at 190.5 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2bc4b6af-caf5-551a-bbe2-4b72c2f12847")
-		)
-		(pin "2"
-			(uuid "98589c58-2b4b-507b-8820-66ab430cdeb1")
-		)
-		(pin "3"
-			(uuid "d48cfe53-972e-5bb8-b83a-3725577899e3")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "JP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 139.7 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "2bd9ac85-cf70-5db6-a65f-26987c58ddf5")
-		(property "Reference" "TP4"
-			(at 139.7 153.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 139.7 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 139.7 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 139.7 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 139.7 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "6459708f-3600-55de-80ed-1081a7788379")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "TP4")
 					(unit 1)
 				)
 			)
@@ -4039,82 +3359,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 165.1 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "65142240-cade-5fc2-90a0-2d181d4de16e")
-		(property "Reference" "TP5"
-			(at 165.1 153.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "TX"
-			(at 165.1 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 165.1 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 165.1 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 165.1 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b8ef3988-6e6e-592c-9e7b-07646f8806aa")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "TP5")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Interface_UART:MAX3232")
 		(at 139.7 88.9 0)
 		(unit 1)
@@ -4254,79 +3498,6 @@
 			(project "esphome-alpha-sign"
 				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
 					(reference "U1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 63.5 182.88 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "753983d4-a00a-5f89-b695-724255bf1b97")
-		(property "Reference" "H1"
-			(at 63.5 177.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MountingHole"
-			(at 63.5 179.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 63.5 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 63.5 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 63.5 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "H1")
 					(unit 1)
 				)
 			)
@@ -4605,155 +3776,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 88.9 182.88 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d2fca9a9-2544-5f88-b11e-10dabf19e96b")
-		(property "Reference" "H2"
-			(at 88.9 177.8 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "MountingHole"
-			(at 88.9 179.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 88.9 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 88.9 182.88 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 190.5 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f4a1d230-22cc-5fd4-8b48-588c5584fd59")
-		(property "Reference" "TP6"
-			(at 190.5 153.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "RX"
-			(at 190.5 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 190.5 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "2de713e9-2a63-5763-9e81-be99c9f80f19")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "TP6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:D_Schottky")
 		(at 63.5 137.16 0)
 		(unit 1)
@@ -4875,7 +3897,7 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
+		(property "Value" "GND"
 			(at 114.3 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
