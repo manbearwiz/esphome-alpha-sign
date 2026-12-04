@@ -1,107 +1,79 @@
 # hacking-alpha-sign
 
-Giving old Alpha 220C LED signs (Adaptive Micro Systems, 120×7, red/green/amber) a second life as Home Assistant displays.
+Give an old **Alpha LED sign** a second life: send it messages from Python, or put it on your Wi-Fi and drive it from **Home Assistant**.
 
-- [PLAN.md](PLAN.md): the roadmap, a checklist and everything learned so far
-- [docs/](docs/): the vendor protocol, cabling and networking manuals, and a DB9-to-RJ12 pinout
-- [tools/](tools/): Python tools for talking to the sign over serial
+Alpha signs (Adaptive Micro Systems, later Daktronics) were everywhere in the '90s and 2000s: theaters, shops, offices. They're built like tanks and turn up cheap secondhand. They all speak the same serial protocol over a phone-style RJ12 jack, so a few dollars of parts is enough to control one.
 
-## Wiring
+Everything here was built and tested on an **Alpha 220C** (one line, 120 × 7 pixels, red/green/amber). Other Alpha and BetaBrite signs use the same protocol and will probably work.
 
-The sign's RJ12 jack carries RS-232 (and RS-485). Use a **6-wire, straight-through** RJ12 cord into a DB9-female modular adapter wired like this:
+## Pick your path
 
-| Sign RJ12 pin | Signal | DB9 pin (PC side) |
+| | You need | Start here |
 |---|---|---|
-| 1 | GND | 5 |
-| 3 | Sign RXD | 3 (PC TXD) |
-| 4 | Sign TXD | 2 (PC RXD) |
-| 2, 5, 6 | RS485+, RS485−, +5V | not connected (insulate pin 6) |
+| **From a computer** (Windows, Mac, Linux, Raspberry Pi) | A USB-to-RS-232 adapter, a DB9-to-RJ12 modular adapter, a 6-wire RJ12 cord | [Wiring](docs/wiring.md#from-a-pc-usb-serial-adapter), then the [Python library](docs/python.md) |
+| **From Home Assistant** | An ESP32 (XIAO ESP32-C6), a MAX3232 level shifter, an RJ12 breakout: about $15 per sign. It can run on power from the sign. | [Parts](docs/parts.md), [wiring](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart), then [ESPHome](docs/esphome.md) |
 
-Settings: 9600 baud, 8N1, no flow control. Address `Z00` reaches every sign.
-
-## Tools
+## Quick start: Python
 
 ```sh
-pip install -r requirements.txt
-export ALPHA_PORT=/dev/ttyUSB0        # PowerShell: $env:ALPHA_PORT = "COM3"
+pip install "alpha-sign @ git+https://github.com/manbearwiz/hacking-alpha-sign"
+alpha-send --port COM3 "HELLO|WORLD" --mode hold --color green
 ```
 
-| Script | What it does |
-|---|---|
-| `tools/alpha_send.py "HELLO" --mode hold --color green` | Show a message (`--special fireworks` etc. too) |
-| `tools/alpha_read.py` | Read-only status: firmware, clock, memory, speaker |
-| `tools/alpha_demo.py [sections…]` | Labelled tour of modes, effects, colors, fonts, clock, STRING files. `strings`/`fixed` erase stored messages; `beeps`/`tones` are loud. |
-| `tools/alpha_pixels.py` | Dead-pixel test: each color solid, then with a marker every 10th column |
-| `tools/alpha.py` | The protocol library the scripts share |
-| `tools/perfboard_layout.py` | Draws [docs/perfboard-layout.png](docs/perfboard-layout.png) for the perfboard build (needs `matplotlib`) |
+```python
+from alpha_sign import Sign
 
-Every script takes `--port` (default `$ALPHA_PORT`), `--baud` and `--framing`.
+with Sign.open("/dev/ttyUSB0") as sign:
+    sign.show("DOORBELL", mode="flash", color="red")
+```
 
-## ESPHome (Home Assistant)
+## Quick start: Home Assistant
 
-[esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) runs a sign from a Seeed XIAO ESP32-C6 and a MAX3232 RS-232 level shifter (bench wiring is in [PLAN.md](PLAN.md), phase C2). It gives Home Assistant a message box, mode and color pickers, a display on/off switch, a speaker switch, a "sign online" sensor, and it keeps the sign's clock set, including after a power cut.
-
-The config is split in two:
-
-- [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) is a **remote package** with all the logic. Devices pull it from this repo, so a fix pushed here reaches every sign the next time you click Install.
-- [esphome/example-device.yaml](esphome/example-device.yaml) is what you paste into the dashboard: a name, Wi-Fi, the API key and a pointer to the package (about 25 lines). Anything you add to it overrides the package, for example other UART pins.
-
-1. In the ESPHome dashboard, create a device and replace its YAML with `example-device.yaml`. Change `name` and `friendly_name`. The protocol helpers ([esphome/components/alpha_sign](esphome/components/alpha_sign)) are also pulled from this repo, so there's nothing else to copy.
-2. Add the keys from [secrets.yaml.example](esphome/secrets.yaml.example) to your ESPHome secrets.
-3. Flash once over USB (ESPHome dashboard → Install → Plug into this computer), then over Wi-Fi after that.
-4. Home Assistant finds the device; adopt it with the API key from your secrets.
-
-For more signs, add one device per sign with its own `name`. To move an existing device to the package, keep its `name` so Home Assistant sees the same device.
-
-The mode and color codes live in one place, [alpha_codes.py](esphome/components/alpha_sign/alpha_codes.py). The component's `__init__.py` turns them into C++ tables at compile time, and `tools/alpha.py` imports the same file.
-
-### Using it from automations
-
-The device adds two Home Assistant actions (named after the device; these are for `alpha-sign`):
+Paste [esphome/example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config comes from this repo. Then, from any automation:
 
 ```yaml
-# Flash "DOORBELL" in red for 30 seconds, then go back to the Message box's text
 action: esphome.alpha_sign_show_message
 data:
   message: DOORBELL
-  mode: flash      # optional; default = the Mode select
-  color: red       # optional; default = the Color select
-  seconds: 30      # optional; default 0 = keep it up (and copy it into the Message box)
+  mode: flash
+  color: red
+  seconds: 30
 ```
 
-```yaml
-action: esphome.alpha_sign_beep   # three loud beeps; needs the Speaker switch on
-```
+You also get a message box, mode and color pickers, a display on/off switch, a speaker switch and a "sign online" sensor, and the sign's clock is kept set, even after a power cut.
 
-Only `message` is required. An unknown mode or color falls back to rotate / auto and logs a warning.
+## Docs
 
-The **Display** switch blanks the sign (the 220C has no standby mode, but the LEDs are most of its power draw). While it's off, Message box edits are saved but not shown; `show_message` still gets through, and a timed one goes back to blank. An untimed `show_message` turns the display back on. For example, to blank the sign overnight:
+- [wiring.md](docs/wiring.md): the sign's RJ12 pinout, the cord, PC and ESP32 wiring
+- [python.md](docs/python.md): the library and the `alpha-send`, `alpha-read`, `alpha-pixels`, `alpha-demo` commands, plus Raspberry Pi notes
+- [esphome.md](docs/esphome.md): the ESP32 controller, Home Assistant entities and actions, powering it from the sign
+- [parts.md](docs/parts.md): tested parts with part numbers, and alternatives
+- [perfboard.md](docs/perfboard.md): a soldered layout for the ESP32 controller
+- [protocol-notes.md](docs/protocol-notes.md): what works on a 220C, and the quirks the manual doesn't mention
+- [vendor/](docs/vendor/): the original Alpha protocol and cabling manuals
 
-```yaml
-triggers:
-  - trigger: time
-    at: "23:00:00"
-actions:
-  - action: switch.turn_off
-    target:
-      entity_id: switch.alpha_sign_display
-```
+## Status
 
-- **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb.
-- **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.
-- **Text:** printable ASCII only, up to 125 characters; anything else shows as `?`. A `|` or a newline starts a new page (the sign's 0CH code), so `GOOD|MORNING` shows "GOOD", then "MORNING", each centered. This works in the Message box too.
+Working on an Alpha 220C: messages, all modes, effects and colors, page breaks, the clock, STRING files, DOTS pictures, beeps, reading status back, and the ESPHome controller powered from the sign.
 
-### Prolific PL2303TA adapters on Windows 11
+Not tested yet:
+- other Alpha sign models
+- RS-485 (chaining several signs on one cable)
+- a long soak test of powering the ESP32 from the sign
+- the ESPHome Display switch on real hardware
 
-Prolific's Windows 11 driver refuses older PL2303TA chips (the device shows up as *"PL2303TA DO NOT SUPPORT WINDOWS 11…"* and the COM port won't open). The easiest fix is an FTDI, CH340 or CP2102 USB-to-RS232 adapter. To keep using the PL2303 instead, pass it into WSL and use the raw-USB driver in `tools/pl2303.py` (the stock WSL kernel has no `pl2303` module):
+Issues and reports from other sign models are welcome.
 
-1. One-time setup:
-   - In Windows: `winget install dorssel.usbipd-win`.
-   - Find the adapter's BUSID (`067b:2303`) with `usbipd list`, then run `usbipd bind --busid <BUSID>` as admin.
-   - In WSL: `sudo apt install python3-usb`.
-2. Each session, in Windows: `wsl -e true` to make sure WSL is running, then `usbipd attach --wsl --busid <BUSID>`. WSL drops the device when it goes idle, so re-run this whenever the port goes missing.
-3. From the repo folder in Windows:
-   ```powershell
-   wsl -u root python3 tools/alpha_send.py --port pl2303 "HELLO"
-   ```
-   Root is needed for raw USB access unless you add a udev rule for `067b:2303`. Add `-d <distro>` (e.g. `wsl -d Ubuntu …`) if your default WSL distro isn't the one with `python3-usb`.
+## Repository layout
+
+| Path | What |
+|---|---|
+| [src/alpha_sign/](src/alpha_sign/) | The Python library and command-line tools |
+| [esphome/](esphome/) | The ESPHome package, an example device, and the `alpha_sign` component |
+| [docs/](docs/) | Guides, and the vendor manuals in `docs/vendor/` |
+| [tests/](tests/) | `pytest` tests (protocol bytes, and that the ESPHome side matches the library) |
+| [tools/perfboard_layout.py](tools/perfboard_layout.py) | Draws the perfboard layout (needs `matplotlib`) |
+
+## License
+
+MIT for everything in this repo except [docs/vendor/](docs/vendor/), which holds the sign maker's manuals and example code under their own copyright.

@@ -1,4 +1,4 @@
-// Alpha sign protocol helpers for ESPHome lambdas (see tools/alpha.py for the Python twin).
+// Alpha sign protocol helpers for ESPHome lambdas (the Python library in src/alpha_sign is the twin).
 // Packets: NUL x5, SOH, "Z00" (all sign types, address 00), STX, command, EOT.
 #pragma once
 
