@@ -38,6 +38,39 @@ logger:
 api:
   encryption:
     key: !secret alpha_sign_api_key
+  # Home Assistant actions: esphome.<name>_show_message and esphome.<name>_beep
+  # (with the default name: esphome.alpha_sign_show_message).
+  actions:
+    - action: show_message
+      variables:
+        text: string
+        mode: string # "" = use the Mode select
+        color: string # "" = use the Color select
+        seconds: int # 0 = keep showing it; > 0 = go back to the Message box after this long
+      then:
+        - lambda: |-
+            if (!mode.empty() && !alpha_sign::is_mode(mode))
+              ESP_LOGW("alpha", "Unknown mode '%s', using rotate", mode.c_str());
+            if (!color.empty() && !alpha_sign::is_color(color))
+              ESP_LOGW("alpha", "Unknown color '%s', using auto", color.c_str());
+        - script.stop: revert_message
+        - script.execute:
+            id: send_cmd
+            cmd: !lambda |-
+              return alpha_sign::write_text(text, mode.empty() ? id(sign_mode) : mode,
+                                            color.empty() ? id(sign_color) : color);
+        - if:
+            condition:
+              lambda: return seconds > 0;
+            then:
+              - script.execute:
+                  id: revert_message
+                  delay_ms: !lambda return seconds * 1000;
+            else:
+              - lambda: id(message).publish_state(text); # keep HA's Message box in step
+    - action: beep
+      then:
+        - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
 
 ota:
   - platform: esphome
@@ -100,6 +133,15 @@ script:
             - script.execute:
                 id: send_cmd
                 cmd: !lambda return alpha_sign::write_text(id(message).state, id(sign_mode), id(sign_color));
+
+  # After a temporary show_message, put the Message box's text back.
+  - id: revert_message
+    mode: restart
+    parameters:
+      delay_ms: int
+    then:
+      - delay: !lambda return delay_ms;
+      - script.execute: resend_message
 
   - id: sync_clock
     then:
@@ -166,6 +208,7 @@ text:
     restore_value: true
     initial_value: ""
     set_action:
+      - script.stop: revert_message
       - script.execute:
           id: send_cmd
           cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));

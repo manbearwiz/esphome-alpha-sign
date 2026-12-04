@@ -143,8 +143,8 @@ Buy one spare ESP32 and one spare MAX3232; they're cheap and the spare doubles a
 
 Bench parts: XIAO ESP32-C6 (pre-soldered), Adafruit RS232 Pal, SparkFun RJ11 breakout + jack, on a breadboard.
 
-- [ ] Find pins 1 and 6 on the RJ11 breakout with a meter (sign on, cord plugged in, nothing else wired): +5 V is pin 6 against pin 1. With standard phone colors (B=2, R=3, G=4, Y=5), expect pin 6 next to Y and pin 1 next to B.
-- [ ] Wire it:
+- [x] Find pins 1 and 6 on the RJ11 breakout with a meter (sign on, cord plugged in, nothing else wired): +5 V is pin 6 against pin 1. With standard phone colors (B=2, R=3, G=4, Y=5), expect pin 6 next to Y and pin 1 next to B.
+- [x] Wire it:
   - XIAO 3V3 → Pal Vin; XIAO GND, Pal GND and breakout pin 1 → ground rail
   - XIAO D6 (GPIO16, TX) → Pal LV T1; XIAO D7 (GPIO17, RX) ← Pal LV R1
   - Pal HV T1 → breakout pin 3 (sign RXD); Pal HV R1 ← breakout pin 4 (sign TXD)
@@ -159,8 +159,10 @@ First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the prot
 - [x] HA entities: Message (text), Mode and Color (selects), Speaker (switch), Send test message / Sync clock / Beep / Restart (buttons), Sign online (binary sensor), Wi-Fi signal.
 - [x] Clock set from HA time on connect and hourly (time, date, day of week).
 - [x] Polls the sign's date every 60 s: no reply → Sign online off; 01/01/98 → power was cut, so it restores the clock and speaker.
-- [ ] Flash it and test on the bench.
-- [ ] Later: `api: actions:` for STRING files (`set_string(slot, text)`), inline colors in the message, and memory config.
+- [x] Flash it and test on the bench. 2026-12-03: built in the ESPHome dashboard (flash 48%, RAM 31%), flashed over USB, joined Wi-Fi (−68 dBm on the bench). Two-way serial confirmed: the sign answers the date poll with a valid checksum (`E;010898`, i.e. its clock had run 7 days from 01/01/98 since the last power-up).
+- [x] Adopt in Home Assistant, then check the clock sync and "Send test message". 2026-12-03: adopted; HA time synced and the sign's date poll changed from `E;010898` to `E;120326`; test message, Message text, Color select and Speaker switch all work from HA.
+- [ ] HA actions `show_message(text, mode, color, seconds)` (temporary messages revert to the Message box) and `beep`. Written; not yet flashed.
+- [ ] Later: `set_string(slot, text)` for STRING files, inline colors in the message, and memory config.
 
 ### C4. Home Assistant
 

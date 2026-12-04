@@ -43,6 +43,16 @@ template<size_t N> const char *lookup(const Code (&table)[N], const std::string 
   return fallback;
 }
 
+template<size_t N> bool known(const Code (&table)[N], const std::string &name) {
+  for (const auto &c : table)
+    if (name == c.name)
+      return true;
+  return false;
+}
+
+inline bool is_mode(const std::string &name) { return known(MODES, name); }
+inline bool is_color(const std::string &name) { return known(COLORS, name); }
+
 // The sign only understands printable ASCII; anything else (control codes, UTF-8) becomes '?'.
 inline std::string printable(const std::string &text) {
   std::string out;

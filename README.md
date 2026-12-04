@@ -47,6 +47,30 @@ Every script takes `--port` (default `$ALPHA_PORT`), `--baud` and `--framing`.
 
 To run several signs, change `name` and `friendly_name` under `substitutions:` for each copy.
 
+### Using it from automations
+
+The device adds two Home Assistant actions (named after the device; these are for `alpha-sign`):
+
+```yaml
+# Flash "DOORBELL" in red for 30 seconds, then go back to the Message box's text
+action: esphome.alpha_sign_show_message
+data:
+  text: DOORBELL
+  mode: flash      # "" = use the Mode select
+  color: red       # "" = use the Color select
+  seconds: 30      # 0 = keep it up (and copy it into the Message box)
+```
+
+```yaml
+action: esphome.alpha_sign_beep   # three loud beeps; needs the Speaker switch on
+```
+
+All four `show_message` fields are required by Home Assistant; pass `""` or `0` for the ones you don't care about. An unknown mode or color falls back to rotate / auto and logs a warning.
+
+- **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb.
+- **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.
+- **Text:** printable ASCII only, up to 125 characters; anything else shows as `?`.
+
 ### Prolific PL2303TA adapters on Windows 11
 
 Prolific's Windows 11 driver refuses older PL2303TA chips (the device shows up as *"PL2303TA DO NOT SUPPORT WINDOWS 11…"* and the COM port won't open). The easiest fix is an FTDI, CH340 or CP2102 USB-to-RS232 adapter. To keep using the PL2303 instead, pass it into WSL and use the raw-USB driver in `tools/pl2303.py` (the stock WSL kernel has no `pl2303` module):
