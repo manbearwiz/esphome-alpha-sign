@@ -1,6 +1,6 @@
 # Vendor reference material
 
-These files come from Adaptive Micro Systems (now part of Daktronics), the maker of Alpha signs. They're kept here because they're hard to find now. **They are not covered by this repo's MIT license;** copyright stays with their owners.
+These files come from Adaptive Micro Systems, the maker of Alpha and BetaBrite signs (acquired by TAPCO in 2019). They're kept here because they're hard to find now. **They are not covered by this repo's MIT license;** copyright stays with their owners.
 
 | File | What it's good for |
 |---|---|

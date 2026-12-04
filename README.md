@@ -2,7 +2,7 @@
 
 Give an old **Alpha LED sign** a second life: send it messages from Python, or put it on your Wi-Fi and drive it from **Home Assistant**.
 
-Alpha signs (Adaptive Micro Systems, later Daktronics) were everywhere in the '90s and 2000s: theaters, shops, offices. They're built like tanks and turn up cheap secondhand. They all speak the same serial protocol over a phone-style RJ12 jack, so a few dollars of parts is enough to control one.
+Alpha signs (made by Adaptive Micro Systems of Milwaukee, which also made the BetaBrite) were everywhere in the '90s and 2000s: theaters, shops, offices. They're built like tanks and turn up cheap secondhand. They all speak the same serial protocol over a phone-style RJ12 jack, so a few dollars of parts is enough to control one.
 
 Everything here was built and tested on an **Alpha 220C** (one line, 120 × 7 pixels, red/green/amber). Other Alpha and BetaBrite signs use the same protocol and will probably work.
 
