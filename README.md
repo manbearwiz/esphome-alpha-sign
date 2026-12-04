@@ -33,12 +33,13 @@ export ALPHA_PORT=/dev/ttyUSB0        # PowerShell: $env:ALPHA_PORT = "COM3"
 | `tools/alpha_demo.py [sections…]` | Labelled tour of modes, effects, colors, fonts, clock, STRING files. `strings`/`fixed` erase stored messages; `beeps`/`tones` are loud. |
 | `tools/alpha_pixels.py` | Dead-pixel test: each color solid, then with a marker every 10th column |
 | `tools/alpha.py` | The protocol library the scripts share |
+| `tools/perfboard_layout.py` | Draws [docs/perfboard-layout.png](docs/perfboard-layout.png) for the perfboard build (needs `matplotlib`) |
 
 Every script takes `--port` (default `$ALPHA_PORT`), `--baud` and `--framing`.
 
 ## ESPHome (Home Assistant)
 
-[esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) runs a sign from a Seeed XIAO ESP32-C6 and a MAX3232 RS-232 level shifter (bench wiring is in [PLAN.md](PLAN.md), phase C2). It gives Home Assistant a message box, mode and color pickers, a speaker switch, a "sign online" sensor, and it keeps the sign's clock set, including after a power cut.
+[esphome/alpha-sign.yaml](esphome/alpha-sign.yaml) runs a sign from a Seeed XIAO ESP32-C6 and a MAX3232 RS-232 level shifter (bench wiring is in [PLAN.md](PLAN.md), phase C2). It gives Home Assistant a message box, mode and color pickers, a display on/off switch, a speaker switch, a "sign online" sensor, and it keeps the sign's clock set, including after a power cut.
 
 1. In the ESPHome dashboard, create a device and replace its YAML with `alpha-sign.yaml`. The protocol helpers ([esphome/components/alpha_sign](esphome/components/alpha_sign)) are pulled from this repo as an external component, so there's nothing else to copy.
 2. Add the keys from [secrets.yaml.example](esphome/secrets.yaml.example) to your ESPHome secrets.
@@ -66,6 +67,18 @@ action: esphome.alpha_sign_beep   # three loud beeps; needs the Speaker switch o
 ```
 
 Only `message` is required. An unknown mode or color falls back to rotate / auto and logs a warning.
+
+The **Display** switch blanks the sign (the 220C has no standby mode, but the LEDs are most of its power draw). While it's off, Message box edits are saved but not shown; `show_message` still gets through, and a timed one goes back to blank. An untimed `show_message` turns the display back on. For example, to blank the sign overnight:
+
+```yaml
+triggers:
+  - trigger: time
+    at: "23:00:00"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.alpha_sign_display
+```
 
 - **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb.
 - **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.

@@ -86,7 +86,10 @@ api:
                   id: revert_message
                   delay_ms: !lambda return seconds * 1000;
             else:
-              - lambda: id(message_box).publish_state(message.str()); # keep HA's Message box in step
+              # Keep HA's Message box in step; a message that stays up also turns the display on.
+              - lambda: |-
+                  id(message_box).publish_state(message.str());
+                  id(display_switch).publish_state(true);
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
@@ -143,15 +146,27 @@ script:
       - lambda: alpha_sign::send(id(sign_uart), cmd);
       - delay: 300ms
 
+  # Show the Message box's text, or keep the sign blank while the Display switch is off.
   - id: resend_message
     then:
       - if:
           condition:
-            lambda: return !id(message_box).state.empty();
+            switch.is_off: display_switch
           then:
-            - script.execute:
-                id: send_cmd
-                cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
+            - script.execute: blank_display
+          else:
+            - if:
+                condition:
+                  lambda: return !id(message_box).state.empty();
+                then:
+                  - script.execute:
+                      id: send_cmd
+                      cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
+
+  # The 220C has no standby command, but the LEDs are most of its power draw: a blank page is close.
+  - id: blank_display
+    then:
+      - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_text(" ", "hold", "auto");' }
 
   # After a temporary show_message, put the Message box's text back.
   - id: revert_message
@@ -226,11 +241,15 @@ text:
     optimistic: true
     restore_value: true
     initial_value: ""
-    set_action:
+    set_action: # while the Display switch is off, just remember the text for later
       - script.stop: revert_message
-      - script.execute:
-          id: send_cmd
-          cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
+      - if:
+          condition:
+            switch.is_on: display_switch
+          then:
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
 
 select:
   - platform: template
@@ -260,6 +279,20 @@ select:
       - script.execute: resend_message
 
 switch:
+  # Off blanks the sign (e.g. overnight). show_message still gets through; a timed one goes back
+  # to blank afterwards, an untimed one turns the display back on.
+  - platform: template
+    name: Display
+    id: display_switch
+    icon: mdi:billboard
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - script.stop: revert_message
+      - script.execute: resend_message
+    turn_off_action:
+      - script.stop: revert_message
+      - script.execute: blank_display
   - platform: template
     name: Speaker
     id: speaker

@@ -168,6 +168,10 @@ Worst case: the sign's fuse opens (pin-6 power stops; data still works) or the s
 - [ ] Soak 24 h: Uptime keeps counting, Reset reason isn't Brownout, no sign resets.
 - [ ] If it browns out: `wifi: output_power: 10dB` and `power_save_mode: light`, then retry. If it passes, optionally retry without the capacitor to see whether it's needed.
 
+### C2c. Perfboard build
+
+- [ ] Build the perfboard version: layout, wiring list and checks in [docs/perfboard.md](docs/perfboard.md).
+
 ### C3. ESPHome firmware
 
 First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the protocol helpers in an external component, [esphome/components/alpha_sign](esphome/components/alpha_sign), that the dashboard fetches from GitHub. Not yet flashed.
@@ -180,6 +184,7 @@ First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the prot
 - [x] Flash it and test on the bench. 2026-12-03: built in the ESPHome dashboard (flash 48%, RAM 31%), flashed over USB, joined Wi-Fi (−68 dBm on the bench). Two-way serial confirmed: the sign answers the date poll with a valid checksum (`E;010898`, i.e. its clock had run 7 days from 01/01/98 since the last power-up).
 - [x] Adopt in Home Assistant, then check the clock sync and "Send test message". 2026-12-03: adopted; HA time synced and the sign's date poll changed from `E;010898` to `E;120326`; test message, Message text, Color select and Speaker switch all work from HA.
 - [x] HA actions `show_message(message, mode?, color?, seconds?)` (temporary messages revert to the Message box) and `beep`. Works on the bench (2026-12-03). Note: `text` is a reserved ESPHome name, and action strings arrive as `StringRef` (use `.str()`).
+- [ ] Display switch (off = blank page; the 220C has no standby command, and dimming (`E/`, `E@`) is only on Solar/Eclipse signs). Added; not yet checked on the sign.
 - [ ] Later: `set_string(slot, text)` for STRING files, inline colors in the message, and memory config.
 
 ### C4. Home Assistant
