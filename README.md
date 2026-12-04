@@ -28,6 +28,7 @@ data:
 
 1. **Parts** ([parts.md](docs/parts.md)): a Seeed XIAO ESP32-C6, a MAX3232 RS-232 level shifter, an RJ12 breakout and a 6-wire RJ12 cord. About $15 per sign.
 2. **Wiring** ([wiring.md](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart)): breadboard it first, then solder it ([perfboard.md](docs/perfboard.md)).
+   A custom PCB, with the small parts soldered by the board maker, is in progress in [hardware/](hardware/).
 3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
 
 ## Bench test from a PC (optional)
@@ -72,6 +73,7 @@ Issues and reports from other sign models are welcome.
 | [src/alpha_sign/](src/alpha_sign/) | The Python library and command-line tools |
 | [esphome/](esphome/) | The ESPHome package, an example device, and the `alpha_sign` component |
 | [docs/](docs/) | Guides, and the vendor manuals in `docs/vendor/` |
+| [hardware/](hardware/) | KiCad schematic and parts list for a custom PCB (layout not done yet) |
 | [tests/](tests/) | `pytest` tests (protocol bytes, and that the ESPHome side matches the library) |
 | [tools/perfboard_layout.py](tools/perfboard_layout.py) | Draws the perfboard layout (needs `matplotlib`) |
 

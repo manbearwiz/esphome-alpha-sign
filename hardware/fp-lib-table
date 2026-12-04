@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "esphome-alpha-sign") (type "KiCad") (uri "${KIPRJMOD}/esphome-alpha-sign.pretty") (options "") (descr "This project"))
+)

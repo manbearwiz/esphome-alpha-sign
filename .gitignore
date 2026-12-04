@@ -29,3 +29,11 @@ Thumbs.db
 # ESPHome (secrets and build output)
 esphome/secrets.yaml
 esphome/.esphome/
+
+# KiCad (local state, backups, caches, fab output)
+*.kicad_prl
+*-backups/
+_autosave-*
+*.lck
+fp-info-cache
+hardware/fab/
