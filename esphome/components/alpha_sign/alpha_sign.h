@@ -18,10 +18,12 @@ struct Code {
   const char *code;
 };
 
-// Display modes (special modes are "n" + code) and colors. Generated from src/alpha_sign/codes.py by
-// this component's __init__.py, which writes them into defines.h as ALPHA_SIGN_MODES/_COLORS.
+// Display modes (special modes are "n" + code), colors, and the {tags} usable in message text.
+// Generated from src/alpha_sign/codes.py by this component's __init__.py, which writes them
+// into defines.h as ALPHA_SIGN_MODES, ALPHA_SIGN_COLORS and ALPHA_SIGN_MARKUP.
 static const Code MODES[] = ALPHA_SIGN_MODES;
 static const Code COLORS[] = ALPHA_SIGN_COLORS;
+static const Code MARKUP[] = ALPHA_SIGN_MARKUP;
 
 template<size_t N> const char *lookup(const Code (&table)[N], const std::string &name, const char *fallback) {
   for (const auto &c : table)
@@ -42,17 +44,27 @@ inline bool is_color(const std::string &name) { return known(COLORS, name); }
 
 static const char NEW_PAGE = 0x0C;  // start the next screenful (its own centered page)
 
-// Make message text safe for the sign: '|' and newlines become page breaks, '\r' is dropped,
-// and anything else outside printable ASCII (control codes, UTF-8) becomes '?'.
+// Turn message text into bytes for the sign (same rules as alpha_sign.protocol.printable):
+// {tags} from MARKUP become control codes ("{red}HOT {green}DOGS", "{flash}SALE{/flash}") and
+// unknown {tags} stay as text; '|' and newlines become page breaks; '\r' is dropped; anything
+// else outside printable ASCII (control codes, UTF-8) becomes '?'.
 inline std::string printable(const std::string &text) {
   std::string out;
   out.reserve(text.size());
-  for (unsigned char ch : text) {
+  for (size_t i = 0; i < text.size(); i++) {
+    unsigned char ch = text[i];
+    if (ch == '{') {
+      size_t end = text.find('}', i + 1);
+      const char *code = end == std::string::npos ? nullptr : lookup(MARKUP, text.substr(i + 1, end - i - 1), nullptr);
+      if (code != nullptr) {
+        out += code;
+        i = end;
+        continue;
+      }
+    }
     if (ch == '|' || ch == '\n')
       out += NEW_PAGE;
-    else if (ch == '\r')
-      continue;
-    else
+    else if (ch != '\r')
       out += (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '?';
   }
   return out;
@@ -71,6 +83,20 @@ inline std::string write_text(const std::string &text, const std::string &mode, 
   cmd += printable(text);
   return cmd;
 }
+
+// The priority TEXT file (label '0') always exists and needs no memory setup. While it holds a
+// message the sign shows only that; clearing it brings back the normal message (file A).
+static const char PRIORITY = '0';
+static const size_t PRIORITY_SIZE = 125;
+
+inline std::string write_priority(const std::string &text, const std::string &mode, const std::string &color) {
+  std::string cmd = write_text(text, mode, color, PRIORITY);
+  if (cmd.size() > 2 + PRIORITY_SIZE)  // "A0" + up to 125 bytes
+    cmd.resize(2 + PRIORITY_SIZE);
+  return cmd;
+}
+
+inline std::string clear_priority() { return std::string("A") + PRIORITY; }
 
 inline std::string set_time(int hour, int minute) {
   char buf[8];

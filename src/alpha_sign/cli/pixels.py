@@ -64,8 +64,9 @@ def main():
                        b"E$" + b"".join(entries), "memory config")
         for c in args.colors:
             for label, rows in [(LABELS[c], solid(c)), (LABELS[c].lower(), ruler(c))]:
-                command = alpha.write_dots(label, rows)  # read-back echoes the same bytes
-                write_verified(sign, command, b"J" + label.encode(), command, f"picture {label}")
+                command = alpha.write_dots(label, rows)
+                expected = command.replace(alpha.PAUSE, b"")  # read-back echoes the bytes sent
+                write_verified(sign, command, b"J" + label.encode(), expected, f"picture {label}")
 
         for c in args.colors:
             print(f"{c.upper()}: solid ({args.wait:g}s)", flush=True)

@@ -66,3 +66,30 @@ def test_parse_reply_bad_checksum():
 def test_parse_reply_ignores_noise_and_finds_every_frame():
     raw = b"junk" + _reply(b"E;010198") + _reply(b"E!00")
     assert [d for d, ok in p.parse_reply(raw) if ok] == [b"E;010198", b"E!00"]
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("{red}HOT {green}DOGS", b"\x1c1HOT \x1c2DOGS"),
+    ("{flash}SALE{/flash}!", b"\x071SALE\x070!"),
+    ("{speed5}FAST", b"\x19FAST"),
+    ("IT IS {time}", b"IT IS \x13"),
+    ("{nope} {red", b"{nope} {red"),  # unknown or unclosed tags stay as text
+])
+def test_printable_markup(text, expected):
+    assert p.printable(text) == expected
+
+
+def test_priority_file():
+    assert p.write_priority("ALERT", mode="flash") == b"A0\x1b cALERT"
+    assert p.clear_priority() == b"A0"  # the manual's "disable priority TEXT file" packet
+
+
+def test_write_dots_pauses_after_size_bytes():
+    cmd = p.write_dots("R", ["12", "21"])
+    assert cmd == b"IR0202" + p.PAUSE + b"12\r21\r"
+
+
+def test_speed_range():
+    assert p.speed(1) == b"\x15"
+    with pytest.raises(ValueError):
+        p.speed(6)

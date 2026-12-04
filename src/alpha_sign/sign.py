@@ -16,8 +16,12 @@ def open_port(port, baud=9600, framing="8N1"):
         from .pl2303 import PL2303
         return PL2303(baud, bytesize, parity, stopbits)
     import serial
-    return serial.Serial(port, baud, bytesize=bytesize, parity=parity, stopbits=stopbits,
-                         timeout=0.2, write_timeout=2, rtscts=False, dsrdtr=False, xonxoff=False)
+    ser = serial.Serial(None, baud, bytesize=bytesize, parity=parity, stopbits=stopbits,
+                        timeout=0.2, write_timeout=2, rtscts=False, dsrdtr=False, xonxoff=False)
+    ser.port = port
+    ser.dtr = False  # many adapters raise DTR on open, which can reset some signs
+    ser.open()
+    return ser
 
 
 class Sign:
@@ -44,10 +48,15 @@ class Sign:
         self.close()
 
     def send(self, *commands):
-        """Send commands (from alpha_sign.protocol), pausing between them so the sign keeps up."""
+        """Send commands (from alpha_sign.protocol), pausing between them so the sign keeps up.
+        A protocol.PAUSE inside a command isn't sent; it's a 100 ms wait at that point."""
         for cmd in commands:
-            self.port.write(p.packet(cmd, self.type_code, self.address))
-            self.port.flush()
+            chunks = p.packet(cmd, self.type_code, self.address).split(p.PAUSE)
+            for i, chunk in enumerate(chunks):
+                if i:
+                    time.sleep(0.1)
+                self.port.write(chunk)
+                self.port.flush()
             time.sleep(self.gap)
 
     def query(self, command, wait=2.0):
@@ -64,10 +73,23 @@ class Sign:
 
     # --- conveniences --------------------------------------------------------------
     def show(self, text, mode="hold", color=None, label="A"):
-        """Show plain text. "|" or a newline starts a new page; mode and color are names
-        from protocol.ALL_MODES and protocol.COLORS."""
-        parts = ([p.color(color)] if color else []) + [p.printable(text)]
-        self.send(p.write_text(*parts, mode=mode, label=label))
+        """Show text. "|" or a newline starts a new page, and {tags} such as {red} or {flash}
+        change color or style mid-message (protocol.MARKUP). mode and color are names from
+        protocol.ALL_MODES and protocol.COLORS."""
+        self.send(p.write_text(*self._parts(text, color), mode=mode, label=label))
+
+    def show_priority(self, text, mode="hold", color=None):
+        """Show text on top of the normal message until clear_priority(). The normal message
+        isn't touched. Up to 125 bytes."""
+        self.send(p.write_priority(*self._parts(text, color), mode=mode))
+
+    def clear_priority(self):
+        """Go back to the normal message after show_priority()."""
+        self.send(p.clear_priority())
+
+    @staticmethod
+    def _parts(text, color):
+        return ([p.color(color)] if color else []) + [p.printable(text)]
 
     def set_clock(self, dt=None):
         """Set the sign's time, date and day of week (default: this computer's clock).

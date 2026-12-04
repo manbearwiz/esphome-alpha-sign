@@ -4,7 +4,10 @@ Examples (set ALPHA_PORT once, or pass --port):
     alpha-send "HELLO"
     alpha-send "HOT DOGS" --mode flash --color red
     alpha-send "GOOD|MORNING"              # "|" starts a new page
+    alpha-send "{red}HOT {green}DOGS"      # {tags}: colors, {flash}, {wide}, {speed1}-{speed5}, {time}
     alpha-send "BOOM" --mode fireworks
+    alpha-send "DOORBELL" --priority       # on top of the normal message...
+    alpha-send --clear-priority            # ...until cleared
     alpha-send "HELLO" --port COM3 --framing 7E2 --baud 2400
     alpha-send --list-ports
 """
@@ -24,6 +27,10 @@ def main():
                         help="display mode, including special effects (default: hold): "
                              + ", ".join(p.ALL_MODES))
     parser.add_argument("--color", choices=p.COLORS, metavar="COLOR", help=", ".join(p.COLORS))
+    parser.add_argument("--priority", action="store_true",
+                        help="show it on top of the normal message, which isn't touched")
+    parser.add_argument("--clear-priority", action="store_true",
+                        help="remove the priority message and go back to the normal one")
     parser.add_argument("--list-ports", action="store_true", help="list serial ports and exit")
     add_port_args(parser)
     args = parser.parse_args()
@@ -35,7 +42,12 @@ def main():
         return 0
 
     with open_sign(parser, args) as sign:
-        sign.show(args.text, mode=args.mode, color=args.color)
+        if args.clear_priority:
+            sign.clear_priority()
+        elif args.priority:
+            sign.show_priority(args.text, mode=args.mode, color=args.color)
+        else:
+            sign.show(args.text, mode=args.mode, color=args.color)
     print(f"sent to {args.port}")
     return 0
 

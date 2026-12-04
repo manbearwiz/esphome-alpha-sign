@@ -41,3 +41,17 @@ FONTS = {
 def all_modes():
     """Plain and special modes in one table, with specials as "n" + code."""
     return {**MODES, **{name: "n" + code for name, code in SPECIALS.items()}}
+
+
+def markup():
+    """Inline tags for message text, e.g. "{red}HOT {green}DOGS" or "{flash}SALE{/flash}".
+    Tag name -> the control characters it stands for. Unknown {tags} are left as plain text."""
+    tags = {name: "\x1c" + code for name, code in COLORS.items()}  # {red}, {amber}, {rainbow1}...
+    tags.update({
+        "flash": "\x071", "/flash": "\x070",  # flashing characters on / off
+        "wide": "\x12", "/wide": "\x11",  # double-width characters on / off
+        "time": "\x13",  # the sign's clock
+        "nohold": "\x09",  # no pause after the mode effect
+    })
+    tags.update({f"speed{n}": chr(0x14 + n) for n in range(1, 6)})  # {speed1} slowest .. {speed5} fastest
+    return tags

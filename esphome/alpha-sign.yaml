@@ -46,7 +46,7 @@ api: # the device's YAML adds the encryption key
       variables:
         message:
           type: string
-          description: Text to show (printable ASCII, up to 125 characters).
+          description: Text to show (up to 125 characters). "|" starts a new page; {red}, {flash} etc. style it.
           example: DOORBELL
         mode:
           type: string
@@ -61,7 +61,7 @@ api: # the device's YAML adds the encryption key
         seconds:
           type: int
           default: 0
-          description: Go back to the Message box after this many seconds. 0 = keep showing it.
+          description: Show it on top of the Message box for this many seconds. 0 = replace the Message box.
           example: "30"
       then:
         # Action strings arrive as StringRef (not null-terminated): convert with .str().
@@ -72,24 +72,32 @@ api: # the device's YAML adds the encryption key
             if (!c.empty() && !alpha_sign::is_color(c))
               ESP_LOGW("alpha", "Unknown color '%s', using auto", c.c_str());
         - script.stop: revert_message
-        - script.execute:
-            id: send_cmd
-            cmd: !lambda |-
-              std::string m = mode.str(), c = color.str();
-              return alpha_sign::write_text(message.str(), m.empty() ? id(sign_mode) : m,
-                                            c.empty() ? id(sign_color) : c);
         - if:
             condition:
               lambda: return seconds > 0;
             then:
+              # In the priority file, on top of the Message box (which isn't touched), then revert.
+              - script.execute:
+                  id: send_cmd
+                  cmd: !lambda |-
+                    std::string m = mode.str(), c = color.str();
+                    return alpha_sign::write_priority(message.str(), m.empty() ? id(sign_mode) : m,
+                                                      c.empty() ? id(sign_color) : c);
               - script.execute:
                   id: revert_message
                   delay_ms: !lambda return seconds * 1000;
             else:
-              # Keep HA's Message box in step; a message that stays up also turns the display on.
+              # Replaces the Message box, and turns the display back on.
+              - script.execute:
+                  id: send_cmd
+                  cmd: !lambda |-
+                    std::string m = mode.str(), c = color.str();
+                    return alpha_sign::write_text(message.str(), m.empty() ? id(sign_mode) : m,
+                                                  c.empty() ? id(sign_color) : c);
               - lambda: |-
                   id(message_box).publish_state(message.str());
                   id(display_switch).publish_state(true);
+              - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
@@ -142,36 +150,38 @@ script:
       - lambda: alpha_sign::send(id(sign_uart), cmd);
       - delay: 300ms
 
-  # Show the Message box's text, or keep the sign blank while the Display switch is off.
+  # The Message box's text lives in TEXT file A. Timed messages and the Display switch use the
+  # priority file on top of it, so file A only changes when the Message box, Mode or Color does.
   - id: resend_message
+    then:
+      - if:
+          condition:
+            lambda: return !id(message_box).state.empty();
+          then:
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
+
+  # Put the priority file in its resting state: a blank page while the Display switch is off
+  # (the 220C has no standby command, but the LEDs are most of its power draw), else cleared.
+  - id: restore_priority
     then:
       - if:
           condition:
             switch.is_off: display_switch
           then:
-            - script.execute: blank_display
+            - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_priority(" ", "hold", "auto");' }
           else:
-            - if:
-                condition:
-                  lambda: return !id(message_box).state.empty();
-                then:
-                  - script.execute:
-                      id: send_cmd
-                      cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
 
-  # The 220C has no standby command, but the LEDs are most of its power draw: a blank page is close.
-  - id: blank_display
-    then:
-      - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_text(" ", "hold", "auto");' }
-
-  # After a temporary show_message, put the Message box's text back.
+  # End a timed show_message.
   - id: revert_message
     mode: restart
     parameters:
       delay_ms: int
     then:
       - delay: !lambda return delay_ms;
-      - script.execute: resend_message
+      - script.execute: restore_priority
 
   - id: sync_clock
     then:
@@ -200,6 +210,7 @@ script:
       - script.execute:
           id: send_cmd
           cmd: !lambda return alpha_sign::speaker(id(speaker).state);
+      - script.execute: restore_priority # in case the priority file didn't survive either
 
   # Ask the sign for its date: proves it's answering, and 01/01/98 means it lost power.
   - id: poll_sign
@@ -237,15 +248,10 @@ text:
     optimistic: true
     restore_value: true
     initial_value: ""
-    set_action: # while the Display switch is off, just remember the text for later
-      - script.stop: revert_message
-      - if:
-          condition:
-            switch.is_on: display_switch
-          then:
-            - script.execute:
-                id: send_cmd
-                cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
+    set_action: # hidden under the priority file while the Display is off or a timed message is up
+      - script.execute:
+          id: send_cmd
+          cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
 
 select:
   - platform: template
@@ -275,20 +281,21 @@ select:
       - script.execute: resend_message
 
 switch:
-  # Off blanks the sign (e.g. overnight). show_message still gets through; a timed one goes back
-  # to blank afterwards, an untimed one turns the display back on.
+  # Off blanks the sign (e.g. overnight) with a blank priority message; on clears it. show_message
+  # still gets through: a timed one goes back to blank afterwards, an untimed one turns this on.
   - platform: template
     name: Display
     id: display_switch
     icon: mdi:billboard
     optimistic: true
     restore_mode: RESTORE_DEFAULT_ON
+    # (These run before the switch's state changes, so they can't use restore_priority.)
     turn_on_action:
       - script.stop: revert_message
-      - script.execute: resend_message
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
     turn_off_action:
       - script.stop: revert_message
-      - script.execute: blank_display
+      - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_priority(" ", "hold", "auto");' }
   - platform: template
     name: Speaker
     id: speaker

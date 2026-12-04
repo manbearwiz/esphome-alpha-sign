@@ -25,7 +25,7 @@ $env:ALPHA_PORT = "COM3"            # Windows
 
 | Command | What it does |
 |---|---|
-| `alpha-send "HELLO"` | Show a message. `--mode flash`, `--mode fireworks`, `--color red`; `"GOOD\|MORNING"` shows two pages. |
+| `alpha-send "HELLO"` | Show a message. `--mode flash`, `--mode fireworks`, `--color red`; `"GOOD\|MORNING"` shows two pages, and `"{red}HOT {green}DOGS"` mixes colors ([tags](esphome.md#styling-text)). `--priority` shows it on top of the normal message until `--clear-priority`. |
 | `alpha-read` | Read-only status: firmware, clock, memory, speaker. A good first test: if it prints values, both directions work. |
 | `alpha-pixels` | Dead-pixel test: each color solid, then with a marker every 10th column. **Erases stored messages.** |
 | `alpha-demo [sections…]` | A labelled tour of modes, effects, colors, fonts, the clock and STRING files. `strings` and `fixed` erase stored messages; `beeps` and `tones` are loud. |
@@ -42,7 +42,7 @@ with Sign.open("COM3") as sign:                     # or "/dev/ttyUSB0", "/dev/s
     sign.set_clock()                                # from this computer's clock
 ```
 
-`show`, `set_clock` and `beep` cover the common cases. For everything else, build commands with `alpha_sign.protocol` and send them:
+`show`, `show_priority` / `clear_priority`, `set_clock` and `beep` cover the common cases. Text goes through `protocol.printable()`, so `|` page breaks and `{red}`-style [tags](esphome.md#styling-text) work. For everything else, build commands with `alpha_sign.protocol` and send them:
 
 ```python
 from alpha_sign import Sign, protocol as p

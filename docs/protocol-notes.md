@@ -52,6 +52,14 @@ So a controller only has to restore the clock and the speaker setting, not the m
 - **Page breaks:** byte `0CH` starts a new page, each centered on its own. The library's `printable()` and the ESPHome component turn `|` and newlines into page breaks.
 - **Writing a TEXT file blanks the display** briefly while it's received. That's normal, but it means rewriting the whole message to change one value causes a flicker and restarts the effect. Use a STRING file instead (below).
 
+## The priority TEXT file
+
+Label `"0"` is a built-in 125-byte TEXT file that needs no memory setup. Writing to it makes the sign show only that message; writing it with no message (`"A0"`) makes the sign go back to its other files. That's a clean way to show an alert without touching the normal message, and the ESPHome component uses it for timed messages and the Display switch. It's in the manual for every Alpha sign but **hasn't been tested on a 220C yet**.
+
+## Inline codes
+
+Besides color (`1CH`), the manual lists flash on/off (`07H` + `"1"`/`"0"`), wide on/off (`12H`/`11H`), speed (`15H`–`19H`), no-hold (`09H`) and call-time (`13H`). The library and the ESPHome component expose these as `{tags}` in message text. Colors, wide text and call-time work on the 220C; flash, speed and no-hold haven't been checked yet.
+
 ## STRING files: live values without flicker
 
 A STRING file holds a short value (a temperature, a count). A text message embeds it with `10H <label>`, and writing the STRING updates the value in place without replaying the effect.
@@ -62,6 +70,8 @@ A STRING file holds a short value (a temperature, a count). A text message embed
 ## DOTS pictures
 
 Full 7×120, three-color pictures work. Write one with `I`, read it back with `J`, and show it from a text message with `14H <label>`. Pixel values: 0 off, 1 red, 2 green, 3 amber. `alpha-pixels` uses this for a dead-pixel test.
+
+The manual asks for **at least 100 ms between the picture's size bytes and its pixel rows**. `write_dots()` marks that spot and `Sign.send()` waits there. Early versions didn't, which may be why pictures sometimes needed a second try.
 
 ## Speaker
 
@@ -77,5 +87,6 @@ Full 7×120, three-color pictures work. Write one with `I`, read it back with `J
 ## Quirks worth knowing
 
 - **The first packet after opening a port can get lost** with some USB adapters (seen with a PL2303). Send a few extra NULs first, or verify important writes by reading them back. `alpha-pixels` reads back every write.
+- **DTR:** many USB adapters raise DTR when the port opens, which reportedly resets some signs. `open_port()` keeps DTR low.
 - **The RJ12 jack's pin 6 carries +5 V** (fused, 200 mA). Don't let it touch anything on a PC adapter. It can power an ESP32 controller; see [esphome.md](esphome.md#power-from-the-sign).
 - **4-wire RJ11 phone cords don't work:** they leave out pin 1, which is ground. Use a 6-wire, straight-through cord ([wiring.md](wiring.md)).

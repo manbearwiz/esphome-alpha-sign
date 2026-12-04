@@ -8,14 +8,16 @@ Reference: docs/vendor/Alpha.Sign.Communication.Protocol.PN.97088061.pdf
 
 from datetime import datetime
 
-from .codes import COLORS, FONTS, MODES, SPECIALS, all_modes
+from .codes import COLORS, FONTS, MODES, SPECIALS, all_modes, markup
 
 __all__ = [
-    "MODES", "SPECIALS", "COLORS", "FONTS", "ALL_MODES", "PIXEL",
-    "NUL", "SOH", "STX", "ETX", "EOT", "ESC", "NEW_PAGE", "NEW_LINE", "CALL_TIME",
-    "PROPORTIONAL", "FIXED_WIDTH", "WIDE_ON", "WIDE_OFF",
-    "printable", "color", "font", "call_string", "call_dots",
-    "write_text", "read_text", "write_string", "read_string", "write_dots",
+    "MODES", "SPECIALS", "COLORS", "FONTS", "ALL_MODES", "MARKUP", "PIXEL",
+    "NUL", "SOH", "STX", "ETX", "EOT", "ESC", "NEW_PAGE", "NEW_LINE", "CALL_TIME", "PAUSE",
+    "PROPORTIONAL", "FIXED_WIDTH", "WIDE_ON", "WIDE_OFF", "FLASH_ON", "FLASH_OFF",
+    "PRIORITY", "PRIORITY_SIZE",
+    "printable", "color", "font", "speed", "call_string", "call_dots",
+    "write_text", "write_priority", "clear_priority", "read_text", "write_string", "read_string",
+    "write_dots",
     "text_file_entry", "string_file_entry", "dots_file_entry", "set_memory_config",
     "set_time", "set_date", "set_day_of_week", "set_time_format", "speaker", "tone",
     "soft_reset", "read_special", "packet", "parse_reply",
@@ -24,6 +26,16 @@ __all__ = [
 NUL, SOH, STX, ETX, EOT, ESC = b"\x00", b"\x01", b"\x02", b"\x03", b"\x04", b"\x1b"
 
 ALL_MODES = all_modes()  # plain + special modes, specials as "n" + code
+MARKUP = {tag: code.encode() for tag, code in markup().items()}  # {red}, {flash}, {speed3}...
+
+# Not sent: tells Sign.send() to wait 100 ms at this point (DOTS pictures need it).
+# 0xFF never appears in a real command, which is 7-bit ASCII.
+PAUSE = b"\xff"
+
+# The priority TEXT file: always exists and needs no memory setup. While it holds a message
+# the sign shows only that; clearing it brings back whatever was running before.
+PRIORITY = "0"
+PRIORITY_SIZE = 125
 
 # --- codes usable inside message text ---------------------------------------
 NEW_PAGE = b"\x0c"  # start the next screenful (its own centered page)
@@ -33,6 +45,7 @@ CALL_TIME = b"\x13"  # show the sign's clock
 # for STRING values use FIXED_WIDTH and pad values to a constant length.
 PROPORTIONAL, FIXED_WIDTH = b"\x1e0", b"\x1e1"
 WIDE_ON, WIDE_OFF = b"\x12", b"\x11"
+FLASH_ON, FLASH_OFF = b"\x071", b"\x070"  # flashing characters
 
 # DOTS picture pixel values
 PIXEL = {"off": "0", "red": "1", "green": "2", "amber": "3", "dim-red": "4",
@@ -40,14 +53,25 @@ PIXEL = {"off": "0", "red": "1", "green": "2", "amber": "3", "dim-red": "4",
 
 
 def printable(text):
-    """Make plain text safe to send: "|" and newlines become page breaks, "\\r" is dropped,
-    and anything outside printable ASCII becomes "?". Same rules as the ESPHome component."""
-    out = bytearray()
-    for ch in text:
+    """Turn message text into bytes for the sign. Same rules as the ESPHome component:
+    - {tags} from MARKUP become control codes: "{red}HOT {green}DOGS", "{flash}SALE{/flash}";
+      unknown {tags} stay as plain text
+    - "|" and newlines start a new page; "\\r" is dropped
+    - anything else outside printable ASCII becomes "?"."""
+    out, i = bytearray(), 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "{":
+            end = text.find("}", i + 1)
+            if end != -1 and text[i + 1:end] in MARKUP:
+                out += MARKUP[text[i + 1:end]]
+                i = end + 1
+                continue
         if ch in "|\n":
             out += NEW_PAGE
         elif ch != "\r":
             out += ch.encode() if " " <= ch <= "~" else b"?"
+        i += 1
     return bytes(out)
 
 
@@ -57,6 +81,13 @@ def color(name):
 
 def font(name):
     return b"\x1a" + FONTS[name].encode()
+
+
+def speed(n):
+    """Effect speed for what follows: 1 (slowest) to 5 (fastest); 4 is the default."""
+    if not 1 <= n <= 5:
+        raise ValueError("speed is 1 to 5")
+    return bytes([0x14 + n])
 
 
 def call_string(label):
@@ -79,6 +110,16 @@ def write_text(*parts, label="A", mode="rotate", position=" "):
     return b"A" + _b(label) + ESC + _b(position) + ALL_MODES[mode].encode() + b"".join(_b(p) for p in parts)
 
 
+def write_priority(*parts, mode="hold", position=" "):
+    """Show a message on top of everything else (see PRIORITY). Up to PRIORITY_SIZE bytes."""
+    return write_text(*parts, label=PRIORITY, mode=mode, position=position)
+
+
+def clear_priority():
+    """Clear the priority TEXT file; the sign goes back to its other messages."""
+    return b"A" + PRIORITY.encode()
+
+
 def read_text(label="A"):
     return b"B" + _b(label)
 
@@ -92,8 +133,9 @@ def read_string(label):
 
 
 def write_dots(label, rows):
-    """Write a SMALL DOTS PICTURE file. `rows` is a list of equal-length strings of PIXEL values."""
-    return (b"I" + _b(label) + f"{len(rows):02X}{len(rows[0]):02X}".encode()
+    """Write a SMALL DOTS PICTURE file. `rows` is a list of equal-length strings of PIXEL values.
+    The sign needs 100 ms after the size bytes, so the command carries a PAUSE there."""
+    return (b"I" + _b(label) + f"{len(rows):02X}{len(rows[0]):02X}".encode() + PAUSE
             + b"".join(_b(r) + b"\r" for r in rows))
 
 

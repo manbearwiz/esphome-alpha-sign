@@ -37,3 +37,19 @@ def test_query_returns_parsed_reply():
     reply = p.SOH + b"000" + body + f"{sum(body):04X}".encode() + p.EOT
     replies, raw = Sign(FakePort(reply), gap=0).query(p.read_special("!"), wait=0.5)
     assert replies == [(b"E!00", True)]
+
+
+def test_send_splits_at_pause_and_never_sends_it():
+    port = FakePort()
+    Sign(port, gap=0).send(p.write_dots("R", ["1"]))
+    assert len(port.written) == 2
+    assert p.PAUSE not in b"".join(port.written)
+    assert port.written[0].endswith(b"IR0101")
+
+
+def test_priority_helpers():
+    port = FakePort()
+    sign = Sign(port, gap=0)
+    sign.show_priority("{red}DOORBELL", mode="flash")
+    sign.clear_priority()
+    assert port.written == [p.packet(b"A0\x1b c\x1c1DOORBELL"), p.packet(b"A0")]

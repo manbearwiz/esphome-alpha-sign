@@ -60,7 +60,7 @@ Not tested yet:
 - other Alpha sign models
 - RS-485 (chaining several signs on one cable)
 - a long soak test of powering the ESP32 from the sign
-- the ESPHome Display switch on real hardware
+- the priority file (used for timed messages and the Display switch), and the flash and speed tags
 
 Issues and reports from other sign models are welcome.
 

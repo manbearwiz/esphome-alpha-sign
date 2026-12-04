@@ -41,7 +41,7 @@ For more signs, add one device per sign, each with its own `name`.
 
 | Entity | What it does |
 |---|---|
-| **Message** (text) | What the sign shows. `\|` or a newline starts a new page. Up to 125 characters of printable ASCII; anything else shows as `?`. |
+| **Message** (text) | What the sign shows. `\|` or a newline starts a new page, and [tags](#styling-text) like `{red}` style it. Up to 125 characters of printable ASCII; anything else shows as `?`. |
 | **Mode**, **Color** (selects) | How the message is shown. Changing either re-sends the message. |
 | **Display** (switch) | Off blanks the sign; on brings the message back. The 220C has no standby mode, but the LEDs are most of its power draw. |
 | **Speaker** (switch) | Off by default. Needed for beeps. |
@@ -63,7 +63,7 @@ data:
   message: DOORBELL
   mode: flash      # optional; default = the Mode select
   color: red       # optional; default = the Color select
-  seconds: 30      # optional; default 0 = keep it up (and copy it into the Message box)
+  seconds: 30      # optional; on top of the Message box for this long. 0 (default) = replace the Message box
 ```
 
 ```yaml
@@ -75,7 +75,30 @@ Only `message` is required. An unknown mode or color falls back to rotate / auto
 - **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, slide, spray, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb. (The 220C shows slide and spray as cycle-colors.)
 - **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.
 
-**The Display switch and messages:** while it's off, Message box edits are saved but not shown. `show_message` still gets through: a timed one goes back to blank afterwards, and an untimed one turns the display back on.
+### Styling text
+
+Tags inside the text change color or style partway through a message, in the Message box and in `show_message`:
+
+| Tag | Effect |
+|---|---|
+| `{red}`, `{green}`, `{amber}`, … (any color name) | Color of what follows |
+| `{flash}` … `{/flash}` | Flashing characters |
+| `{wide}` … `{/wide}` | Double-width characters |
+| `{speed1}` … `{speed5}` | Effect speed, slowest to fastest (4 is the default) |
+| `{time}` | The sign's clock |
+| `{nohold}` | No pause after the mode's effect |
+
+For example `{red}HOT {green}DOGS` or `{amber}OPEN{flash}!{/flash}`. Unknown tags show as typed.
+
+### Timed messages and the Display switch
+
+Both use the sign's **priority file**, a built-in message slot that shows on top of everything else and needs no setup. Clearing it brings back the normal message, so the Message box's text is never rewritten.
+
+- A timed `show_message` (with `seconds`) goes in the priority file, and is cleared when the time is up.
+- The Display switch, when off, puts a blank page in the priority file. Message box, Mode and Color changes still go to the sign, out of sight, and appear when you turn it back on.
+- A timed `show_message` while the display is off shows, then goes back to blank. An untimed one replaces the Message box and turns the display back on.
+
+The priority file is in the protocol manual for every Alpha sign, but it hasn't been tested on a 220C yet. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
 
 Blank the sign overnight:
 

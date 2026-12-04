@@ -42,3 +42,4 @@ async def to_code(config):
     codes = _load_codes()
     cg.add_define("ALPHA_SIGN_MODES", _table(codes.all_modes()))
     cg.add_define("ALPHA_SIGN_COLORS", _table(codes.COLORS))
+    cg.add_define("ALPHA_SIGN_MARKUP", _table(codes.markup()))
