@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ".[dev]"
+      - run: pytest -q
+      - name: CLI entry points install and run
+        run: |
+          alpha-send --help > /dev/null
+          alpha-read --help > /dev/null
+          alpha-pixels --help > /dev/null
+          alpha-demo --help > /dev/null
+
+  esphome:
+    name: ESPHome compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('esphome/alpha-sign.yaml') }}
+          restore-keys: platformio-${{ runner.os }}-
+      - run: pip install esphome
+      # Build example-device.yaml as a user would, but with this checkout's package and
+      # component instead of the copies on GitHub's master branch, and throwaway secrets.
+      - name: Make a local test device
+        run: |
+          mkdir ci
+          sed "s#- source: github://manbearwiz/hacking-alpha-sign@master#- source: { type: local, path: $GITHUB_WORKSPACE/esphome/components }#" \
+            esphome/alpha-sign.yaml > ci/alpha-sign.yaml
+          grep -q "type: local" ci/alpha-sign.yaml
+          python - <<'EOF'
+          import base64, os, re
+          device = open("esphome/example-device.yaml").read()
+          device, n = re.subn(r"packages:\n  alpha_sign:\n(?:    .*\n)+",
+                              "packages:\n  alpha_sign: !include alpha-sign.yaml\n", device)
+          assert n == 1, "example-device.yaml's packages block changed; update this step"
+          open("ci/device.yaml", "w").write(device)
+          key = base64.b64encode(os.urandom(32)).decode()
+          open("ci/secrets.yaml", "w").write(
+              f'wifi_ssid: "ci"\nwifi_password: "ci-password"\nalpha_sign_api_key: "{key}"\n')
+          EOF
+      - run: esphome config ci/device.yaml
+      - run: esphome compile ci/device.yaml
