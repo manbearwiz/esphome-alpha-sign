@@ -42,23 +42,42 @@ api:
   # (with the default name: esphome.alpha_sign_show_message).
   actions:
     - action: show_message
+      description: Show a message on the sign, optionally for a limited time.
       variables:
-        text: string
-        mode: string # "" = use the Mode select
-        color: string # "" = use the Color select
-        seconds: int # 0 = keep showing it; > 0 = go back to the Message box after this long
+        message:
+          type: string
+          description: Text to show (printable ASCII, up to 125 characters).
+          example: DOORBELL
+        mode:
+          type: string
+          default: ""
+          description: Display mode, e.g. hold, flash, scroll, rotate, sparkle. Empty = the Mode select.
+          example: flash
+        color:
+          type: string
+          default: ""
+          description: Color, e.g. red, green, amber, rainbow1. Empty = the Color select.
+          example: red
+        seconds:
+          type: int
+          default: 0
+          description: Go back to the Message box after this many seconds. 0 = keep showing it.
+          example: "30"
       then:
+        # Action strings arrive as StringRef (not null-terminated): convert with .str().
         - lambda: |-
-            if (!mode.empty() && !alpha_sign::is_mode(mode))
-              ESP_LOGW("alpha", "Unknown mode '%s', using rotate", mode.c_str());
-            if (!color.empty() && !alpha_sign::is_color(color))
-              ESP_LOGW("alpha", "Unknown color '%s', using auto", color.c_str());
+            std::string m = mode.str(), c = color.str();
+            if (!m.empty() && !alpha_sign::is_mode(m))
+              ESP_LOGW("alpha", "Unknown mode '%s', using rotate", m.c_str());
+            if (!c.empty() && !alpha_sign::is_color(c))
+              ESP_LOGW("alpha", "Unknown color '%s', using auto", c.c_str());
         - script.stop: revert_message
         - script.execute:
             id: send_cmd
             cmd: !lambda |-
-              return alpha_sign::write_text(text, mode.empty() ? id(sign_mode) : mode,
-                                            color.empty() ? id(sign_color) : color);
+              std::string m = mode.str(), c = color.str();
+              return alpha_sign::write_text(message.str(), m.empty() ? id(sign_mode) : m,
+                                            c.empty() ? id(sign_color) : c);
         - if:
             condition:
               lambda: return seconds > 0;
@@ -67,7 +86,7 @@ api:
                   id: revert_message
                   delay_ms: !lambda return seconds * 1000;
             else:
-              - lambda: id(message).publish_state(text); # keep HA's Message box in step
+              - lambda: id(message_box).publish_state(message.str()); # keep HA's Message box in step
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
@@ -128,11 +147,11 @@ script:
     then:
       - if:
           condition:
-            lambda: return !id(message).state.empty();
+            lambda: return !id(message_box).state.empty();
           then:
             - script.execute:
                 id: send_cmd
-                cmd: !lambda return alpha_sign::write_text(id(message).state, id(sign_mode), id(sign_color));
+                cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
 
   # After a temporary show_message, put the Message box's text back.
   - id: revert_message
@@ -201,7 +220,7 @@ interval:
 text:
   - platform: template
     name: Message
-    id: message
+    id: message_box
     mode: text
     max_length: 125
     optimistic: true
@@ -294,3 +313,16 @@ sensor:
   - platform: wifi_signal
     name: Wi-Fi signal
     update_interval: 60s
+  # Uptime + reset reason make brownouts visible (e.g. when powered from the sign's pin 6):
+  # uptime drops back to 0 and the reset reason says "Brownout".
+  - platform: uptime
+    name: Uptime
+    update_interval: 60s
+
+debug:
+  update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: Reset reason

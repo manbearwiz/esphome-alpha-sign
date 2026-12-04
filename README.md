@@ -55,17 +55,17 @@ The device adds two Home Assistant actions (named after the device; these are fo
 # Flash "DOORBELL" in red for 30 seconds, then go back to the Message box's text
 action: esphome.alpha_sign_show_message
 data:
-  text: DOORBELL
-  mode: flash      # "" = use the Mode select
-  color: red       # "" = use the Color select
-  seconds: 30      # 0 = keep it up (and copy it into the Message box)
+  message: DOORBELL
+  mode: flash      # optional; default = the Mode select
+  color: red       # optional; default = the Color select
+  seconds: 30      # optional; default 0 = keep it up (and copy it into the Message box)
 ```
 
 ```yaml
 action: esphome.alpha_sign_beep   # three loud beeps; needs the Speaker switch on
 ```
 
-All four `show_message` fields are required by Home Assistant; pass `""` or `0` for the ones you don't care about. An unknown mode or color falls back to rotate / auto and logs a warning.
+Only `message` is required. An unknown mode or color falls back to rotate / auto and logs a warning.
 
 - **Modes:** rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right, wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in, wipe-out, compressed-rotate, and the special effects twinkle, sparkle, snow, interlock, switch, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking, dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb.
 - **Colors:** auto, red, green, amber, dim-red, dim-green, brown, orange, yellow, rainbow1, rainbow2, mix.

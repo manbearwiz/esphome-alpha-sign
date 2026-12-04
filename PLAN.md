@@ -150,6 +150,22 @@ Bench parts: XIAO ESP32-C6 (pre-soldered), Adafruit RS232 Pal, SparkFun RJ11 bre
   - Pal HV T1 → breakout pin 3 (sign RXD); Pal HV R1 ← breakout pin 4 (sign TXD)
   - Leave Pal V+/V−, both T2/R2, and breakout pins 2, 5, 6 unconnected.
 
+### C2b. Power from the sign's RJ12 pin 6 (no USB)
+
+Goal: one cable per sign. Pin 6 is +5 V, fused, rated 200 mA. The ESP32's average draw fits; its Wi-Fi transmit bursts (a few hundred mA for well under a millisecond) may not, so a 1000 µF capacitor at the XIAO covers the bursts.
+
+Worst case: the sign's fuse opens (pin-6 power stops; data still works) or the sign resets (the firmware sees 01/01/98 and restores the clock). Neither damages anything, but if the fuse isn't self-resetting, that sign stays on USB power.
+
+- [ ] Baseline on USB through the power meter: note the current idle and while sending messages and during an OTA update. Stop here if the average is above ~150 mA.
+- [ ] Flash the firmware with the Uptime and Reset reason sensors (already in alpha-sign.yaml), over Wi-Fi.
+- [ ] Unplug the sign from mains **and** unplug USB from the XIAO. Never connect both: the XIAO's 5V pin is tied to USB power, so the PC and the sign would back-feed each other.
+- [ ] Wire: breakout pin 6 → XIAO **5V** pin (right side, top). Capacitor across 5V and the ground rail, **stripe (−) to ground**.
+- [ ] Plug the sign in. Powering up with everything connected lets the sign's supply charge the capacitor gently; hot-plugging a discharged 1000 µF onto pin 6 makes a current spike that could trip the fuse.
+- [ ] Check: device online in HA, Sign online on, no "01/01/98" warning in the logs. With a meter, pin 6 to pin 1 should stay above ~4.75 V.
+- [ ] Stress: send messages, run an OTA update (the heaviest Wi-Fi load), check Uptime didn't reset.
+- [ ] Soak 24 h: Uptime keeps counting, Reset reason isn't Brownout, no sign resets.
+- [ ] If it browns out: `wifi: output_power: 10dB` and `power_save_mode: light`, then retry. If it passes, optionally retry without the capacitor to see whether it's needed.
+
 ### C3. ESPHome firmware
 
 First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the protocol helpers in an external component, [esphome/components/alpha_sign](esphome/components/alpha_sign), that the dashboard fetches from GitHub. Not yet flashed.
@@ -161,7 +177,7 @@ First version: [esphome/alpha-sign.yaml](esphome/alpha-sign.yaml), with the prot
 - [x] Polls the sign's date every 60 s: no reply → Sign online off; 01/01/98 → power was cut, so it restores the clock and speaker.
 - [x] Flash it and test on the bench. 2026-12-03: built in the ESPHome dashboard (flash 48%, RAM 31%), flashed over USB, joined Wi-Fi (−68 dBm on the bench). Two-way serial confirmed: the sign answers the date poll with a valid checksum (`E;010898`, i.e. its clock had run 7 days from 01/01/98 since the last power-up).
 - [x] Adopt in Home Assistant, then check the clock sync and "Send test message". 2026-12-03: adopted; HA time synced and the sign's date poll changed from `E;010898` to `E;120326`; test message, Message text, Color select and Speaker switch all work from HA.
-- [ ] HA actions `show_message(text, mode, color, seconds)` (temporary messages revert to the Message box) and `beep`. Written; not yet flashed.
+- [x] HA actions `show_message(message, mode?, color?, seconds?)` (temporary messages revert to the Message box) and `beep`. Works on the bench (2026-12-03). Note: `text` is a reserved ESPHome name, and action strings arrive as `StringRef` (use `.str()`).
 - [ ] Later: `set_string(slot, text)` for STRING files, inline colors in the message, and memory config.
 
 ### C4. Home Assistant
