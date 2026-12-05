@@ -8,7 +8,7 @@
 		)
 		(exclude_from_sim no)
 		(in_bom yes)
-		(on_board yes)
+		(on_board no)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
@@ -33,7 +33,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "esphome-alpha-sign:XIAO_Socketed"
+		(property "Footprint" ""
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55,7 +55,7 @@
 				)
 			)
 		)
-		(property "Description" "Seeed Studio XIAO ESP32-C6, plugged into two 1x7 female sockets"
+		(property "Description" "Seeed Studio XIAO ESP32-C6. Not on the board: it plugs into sockets J2 (pins 1-7) and J3 (pins 14-8)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

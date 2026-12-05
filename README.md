@@ -28,7 +28,7 @@ data:
 
 1. **Parts** ([parts.md](docs/parts.md)): a Seeed XIAO ESP32-C6, a MAX3232 RS-232 level shifter, an RJ12 breakout and a 6-wire RJ12 cord. About $15 per sign.
 2. **Wiring** ([wiring.md](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart)): breadboard it first, then solder it ([perfboard.md](docs/perfboard.md)).
-   Or use the custom PCB in [hardware/](hardware/): the board maker solders every small part and you solder a screw terminal and two sockets. It's designed and checked but not built yet.
+   Or use the custom PCB in [hardware/](hardware/): the board maker solders every part, and you plug in the XIAO and wire a 4-way plug. It's designed and checked but not built yet.
 3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
 
 ## Bench test from a PC (optional)

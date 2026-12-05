@@ -117,7 +117,7 @@ actions:
 The sign's RJ12 pin 6 supplies +5 V (fused, 200 mA), which can power the ESP32, so each sign needs just one cable. The ESP32's average draw fits easily; its Wi-Fi transmit bursts are briefly higher, so a **1000 µF capacitor** across 5 V and GND covers them. This has worked on the bench; a long soak test is still to do.
 
 - Wire RJ12 pin 6 to the XIAO's **5V** pin, and the capacitor across 5V and GND with its **stripe (−) to ground**.
-- **Never plug USB into the XIAO while it's connected to the sign.** The XIAO's 5V pin is tied to USB power, so the PC and the sign would feed each other. Flash over USB first with the sign cable unplugged; after that, update over Wi-Fi. (The [custom PCB](../hardware/README.md#usb-and-the-sign-at-the-same-time) has a diode that makes this safe.)
+- **Never plug USB into the XIAO while it's connected to the sign.** The XIAO's 5V pin is tied to USB power, so the PC and the sign would feed each other. Flash over USB first with the sign cable unplugged; after that, update over Wi-Fi. (The [custom PCB](../hardware/README.md#usb-and-the-5v-terminal-at-the-same-time) has a diode that makes this safe.)
 - **Power up in this order:** connect the cord while the sign is unplugged from the wall, then plug the sign in. Hot-plugging a discharged 1000 µF capacitor onto pin 6 draws a current spike that could trip the sign's fuse.
 - **If it browns out** (Uptime keeps resetting, Reset reason says Brownout): add `wifi: output_power: 10dB` and `power_save_mode: light` to your device YAML, or power the ESP32 from USB instead.
 
