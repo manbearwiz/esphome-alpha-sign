@@ -6,13 +6,14 @@
 	(paper "A4")
 	(title_block
 		(title "esphome-alpha-sign controller")
-		(rev "0.1")
+		(rev "0.3")
 		(comment 1 "https://github.com/manbearwiz/esphome-alpha-sign")
 	)
 	(lib_symbols
-		(symbol "Connector:6P6C"
+		(symbol "Connector:Screw_Terminal_01x04"
 			(pin_names
 				(offset 1.016)
+				(hide yes)
 			)
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -20,29 +21,27 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "J"
-				(at -5.08 11.43 0)
+				(at 0 5.08 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify right)
 				)
 			)
-			(property "Value" "6P6C"
-				(at 2.54 11.43 0)
+			(property "Value" "Screw_Terminal_01x04"
+				(at 0 -7.62 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					(justify left)
 				)
 			)
 			(property "Footprint" ""
-				(at 0 0.635 90)
+				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -53,17 +52,6 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 0.635 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "RJ connector, 6P6C (6 positions 6 connected), RJ12/RJ18/RJ25"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -74,7 +62,7 @@
 					)
 				)
 			)
-			(property "ki_keywords" "6P6C RJ socket connector"
+			(property "Description" "Generic screw terminal, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -85,7 +73,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "6P6C* RJ12* RJ18* RJ25*"
+			(property "ki_keywords" "screw terminal"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -96,96 +84,21 @@
 					)
 				)
 			)
-			(symbol "6P6C_0_1"
-				(polyline
-					(pts
-						(xy -6.35 3.175) (xy -5.08 3.175) (xy -5.08 3.175)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
+			(property "ki_fp_filters" "TerminalBlock*:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
 					)
 				)
-				(polyline
-					(pts
-						(xy -6.35 1.905) (xy -5.08 1.905) (xy -5.08 1.905)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -6.35 0.635) (xy -5.08 0.635) (xy -5.08 0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -6.35 -0.635) (xy -5.08 -0.635) (xy -5.08 -0.635)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -6.35 -1.905) (xy -5.08 -1.905) (xy -5.08 -1.905)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -6.35 -4.445) (xy -6.35 6.985) (xy 3.81 6.985) (xy 3.81 4.445) (xy 5.08 4.445) (xy 5.08 3.175)
-						(xy 6.35 3.175) (xy 6.35 -0.635) (xy 5.08 -0.635) (xy 5.08 -1.905) (xy 3.81 -1.905) (xy 3.81 -4.445)
-						(xy -6.35 -4.445) (xy -6.35 -4.445)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -5.08 4.445) (xy -6.35 4.445) (xy -6.35 4.445)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
+			)
+			(symbol "Screw_Terminal_01x04_1_1"
 				(rectangle
-					(start 7.62 10.16)
-					(end -7.62 -7.62)
+					(start -1.27 3.81)
+					(end 1.27 -6.35)
 					(stroke
 						(width 0.254)
 						(type default)
@@ -194,12 +107,150 @@
 						(type background)
 					)
 				)
-			)
-			(symbol "6P6C_1_1"
+				(polyline
+					(pts
+						(xy -0.5334 2.8702) (xy 0.3302 2.032)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 0.3302) (xy 0.3302 -0.508)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -2.2098) (xy 0.3302 -3.048)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.5334 -4.7498) (xy 0.3302 -5.588)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 3.048) (xy 0.508 2.2098)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 0.508) (xy 0.508 -0.3302)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -2.032) (xy 0.508 -2.8702)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.3556 -4.572) (xy 0.508 -5.4102)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 0)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -2.54)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -5.08)
+					(radius 0.635)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 				(pin passive line
-					(at 10.16 -5.08 180)
-					(length 2.54)
-					(name ""
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -215,9 +266,9 @@
 					)
 				)
 				(pin passive line
-					(at 10.16 -2.54 180)
-					(length 2.54)
-					(name ""
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -233,9 +284,9 @@
 					)
 				)
 				(pin passive line
-					(at 10.16 0 180)
-					(length 2.54)
-					(name ""
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -251,9 +302,9 @@
 					)
 				)
 				(pin passive line
-					(at 10.16 2.54 180)
-					(length 2.54)
-					(name ""
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_4"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -261,42 +312,6 @@
 						)
 					)
 					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 5.08 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 10.16 7.62 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -911,6 +926,347 @@
 					(at 3.81 0 180)
 					(length 2.54)
 					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1975,7 +2331,18 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "esphome-alpha-sign controller: XIAO ESP32-C6 + SP3232E RS-232 level shifter, powered from the sign's RJ12 pin 6."
+	(text "D1 stops USB from feeding the 5V terminal, and blocks reversed power."
+		(exclude_from_sim no)
+		(at 38.1 50.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "04d35609-367b-5d92-b36e-5ffc67645cd1")
+	)
+	(text "esphome-alpha-sign controller: XIAO ESP32-C6 + SP3232E RS-232 level shifter, on a 4-way pluggable terminal."
 		(exclude_from_sim no)
 		(at 38.1 25.4 0)
 		(effects
@@ -1986,7 +2353,7 @@
 		)
 		(uuid "60d40604-a687-5e64-88b2-f714571e1954")
 	)
-	(text "D1 stops USB from feeding the sign, and blocks a reversed cord."
+	(text "JLC assembles all SMD parts. You solder J1 and the two 1x7 sockets for U2."
 		(exclude_from_sim no)
 		(at 38.1 40.64 0)
 		(effects
@@ -1997,7 +2364,7 @@
 		)
 		(uuid "76f5e39b-42c0-5892-8c6c-58112fd0b720")
 	)
-	(text "U1 uses its second channel (T2/R2) so the logic and RS-232 pins sit on opposite sides; T1IN is tied to GND."
+	(text "Alpha sign RJ12: pin 6 -> 5V, pin 3 -> TX, pin 4 -> RX, pin 1 -> GND."
 		(exclude_from_sim no)
 		(at 38.1 35.56 0)
 		(effects
@@ -2008,7 +2375,7 @@
 		)
 		(uuid "8709f601-1422-5e28-893d-8bd09d49c1b0")
 	)
-	(text "JLC assembles the SMD parts (U1, C1-C5, D1). You solder J1, C6 and the two 1x7 sockets for U2."
+	(text "J1: 5V in (optional), TX (RS-232 out, to the device's RXD), RX (RS-232 in, from the device's TXD), GND."
 		(exclude_from_sim no)
 		(at 38.1 30.48 0)
 		(effects
@@ -2019,9 +2386,27 @@
 		)
 		(uuid "8b9e5b9c-11bc-5437-81ec-f6bfa180001c")
 	)
-	(no_connect
-		(at 238.76 83.82)
-		(uuid "01a23842-3218-5ab4-aa50-3581de716c1b")
+	(text "D2/D3 light while TX/RX are low, i.e. while data moves."
+		(exclude_from_sim no)
+		(at 38.1 55.88 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "da148720-cad7-5b64-b3ad-b73f6c9729af")
+	)
+	(text "U1 uses its second channel (T2/R2) so the logic and RS-232 pins sit on opposite sides; T1IN is tied to GND."
+		(exclude_from_sim no)
+		(at 38.1 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f5c94bb0-b621-5c88-9e39-4bbd03fda15b")
 	)
 	(no_connect
 		(at 160.02 101.6)
@@ -2056,10 +2441,6 @@
 		(uuid "7ad6eb16-58b0-5257-b281-fea18fe90da5")
 	)
 	(no_connect
-		(at 238.76 91.44)
-		(uuid "8f04af36-de4f-52da-8d48-ccd9ab5f6ac5")
-	)
-	(no_connect
 		(at 78.74 93.98)
 		(uuid "bca193b4-4716-5b40-8d68-8c29b960dcfb")
 	)
@@ -2085,7 +2466,7 @@
 		)
 		(uuid "07872e91-d354-59a3-9dbf-cb90eca7c6ca")
 	)
-	(label "SIGN_TXD"
+	(label "RS232_RX"
 		(at 160.02 106.68 0)
 		(effects
 			(font
@@ -2155,6 +2536,16 @@
 		)
 		(uuid "2ba9d474-fd2f-5825-a258-e81c04b8d7bf")
 	)
+	(label "LED_TX"
+		(at 118.11 160.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "36fe58cf-82ed-5cb6-b8a8-023f1c9e46dd")
+	)
 	(label "+3V3"
 		(at 139.7 58.42 90)
 		(effects
@@ -2174,6 +2565,26 @@
 			(justify left bottom)
 		)
 		(uuid "49867d7a-ca5f-56f1-8f58-3fce67f8a9f8")
+	)
+	(label "RX"
+		(at 161.29 160.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "4cf3ea9a-7a9b-520e-b75e-091d9439172a")
+	)
+	(label "+3V3"
+		(at 139.7 156.21 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4d398bf3-dc7f-5ddb-9eeb-b85cb7bf78f8")
 	)
 	(label "+5V"
 		(at 59.69 137.16 180)
@@ -2205,6 +2616,16 @@
 		)
 		(uuid "5825e798-638b-51f1-8aa1-ea7c4455d2f3")
 	)
+	(label "RS232_TX"
+		(at 223.52 88.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "5c8de7ec-2cb3-59e8-8251-29cdc7a89f27")
+	)
 	(label "C2+"
 		(at 160.02 66.04 0)
 		(effects
@@ -2215,7 +2636,7 @@
 		)
 		(uuid "5fc2ff7e-7147-51ac-8f7a-367951cfe4e4")
 	)
-	(label "+5V_SIGN"
+	(label "+5V_IN"
 		(at 67.31 137.16 0)
 		(effects
 			(font
@@ -2265,13 +2686,33 @@
 		)
 		(uuid "7e7dd45a-9d63-52f9-aca2-eb0eb1172458")
 	)
-	(label "GND"
-		(at 238.76 93.98 0)
+	(label "+3V3"
+		(at 88.9 156.21 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
+		)
+		(uuid "82ca5ebd-5023-515f-aeea-d6dc41bebb13")
+	)
+	(label "LED_RX"
+		(at 139.7 163.83 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "84806601-e9be-586d-a373-b75c8c525821")
+	)
+	(label "+5V_IN"
+		(at 223.52 86.36 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
 		)
 		(uuid "85ebb1ab-34ad-5a98-96fe-73f9f2bfcb81")
 	)
@@ -2296,16 +2737,6 @@
 		(uuid "8ec985cd-2526-596d-8b64-9abee7692a58")
 	)
 	(label "+5V"
-		(at 88.9 160.02 270)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right bottom)
-		)
-		(uuid "9c84154b-2c14-55e2-96e1-329beec4c28c")
-	)
-	(label "+5V"
 		(at 241.3 160.02 270)
 		(effects
 			(font
@@ -2315,7 +2746,7 @@
 		)
 		(uuid "a06ad6d9-c18c-5866-bd4e-78f15445f476")
 	)
-	(label "SIGN_RXD"
+	(label "RS232_TX"
 		(at 160.02 96.52 0)
 		(effects
 			(font
@@ -2355,25 +2786,25 @@
 		)
 		(uuid "aa35b825-cece-51f7-a4f4-c4338604734e")
 	)
-	(label "+5V_SIGN"
-		(at 238.76 81.28 0)
+	(label "LED_RX"
+		(at 168.91 160.02 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "b307e0e2-fc34-5196-8e81-3ac1db50d080")
+		(uuid "ac245dad-f1d9-5e54-bf76-5c75806ee563")
 	)
-	(label "GND"
-		(at 114.3 160.02 270)
+	(label "LED_TX"
+		(at 88.9 163.83 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "bb45d13f-d852-57e4-b359-f3e8608554bc")
+		(uuid "af76413c-e3ce-5c2b-8e9d-723b8bbaab60")
 	)
 	(label "+3V3"
 		(at 78.74 86.36 0)
@@ -2394,6 +2825,16 @@
 			(justify right bottom)
 		)
 		(uuid "bc13fd96-137d-584c-b032-ac9e53487fa7")
+	)
+	(label "TX"
+		(at 110.49 160.02 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "c44b07ab-3103-52fe-a0ee-a0e6986b9340")
 	)
 	(label "C1-"
 		(at 139.7 140.97 270)
@@ -2435,17 +2876,17 @@
 		)
 		(uuid "d2430694-6a28-5fbb-b64d-f25559d564cc")
 	)
-	(label "SIGN_TXD"
-		(at 238.76 86.36 0)
+	(label "GND"
+		(at 223.52 93.98 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "d2629047-bb0b-5ede-afd7-6eda86850651")
 	)
-	(label "+5V_SIGN"
+	(label "+5V"
 		(at 63.5 160.02 270)
 		(effects
 			(font
@@ -2455,13 +2896,13 @@
 		)
 		(uuid "e172ef8e-7dee-5a3a-998f-1f809565abc6")
 	)
-	(label "SIGN_RXD"
-		(at 238.76 88.9 0)
+	(label "RS232_RX"
+		(at 223.52 91.44 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "e1c7a5b8-4ef6-573f-80c8-23ca4490dc2f")
 	)
@@ -2692,82 +3133,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 88.9 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "23efa66e-5d60-5fed-a426-204c0ae24f1c")
-		(property "Reference" "TP2"
-			(at 88.9 153.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 88.9 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 88.9 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 88.9 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "87b432d8-3ba5-5342-bb80-38a7825bca51")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "TP2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 114.3 137.16 0)
 		(unit 1)
@@ -2891,7 +3256,7 @@
 				)
 			)
 		)
-		(property "Value" "+5V_SIGN"
+		(property "Value" "+5V"
 			(at 63.5 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2947,7 +3312,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector:6P6C")
+		(lib_id "Connector:Screw_Terminal_01x04")
 		(at 228.6 88.9 0)
 		(unit 1)
 		(body_style 1)
@@ -2958,28 +3323,26 @@
 		(dnp no)
 		(uuid "3a30a1ae-1bd2-5297-b311-c0b3b7697845")
 		(property "Reference" "J1"
-			(at 223.52 77.47 0)
+			(at 228.6 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
-		(property "Value" "RJ12"
-			(at 231.14 77.47 0)
+		(property "Value" "5V TX RX GND"
+			(at 228.6 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "esphome-alpha-sign:RJ12_AdamTech_MTJ-660X1_Horizontal"
+		(property "Footprint" "Connector_Phoenix_MC:PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal"
 			(at 228.6 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3012,7 +3375,7 @@
 				)
 			)
 		)
-		(property "MPN" "Adam Tech MTJ-660X1"
+		(property "MPN" "Phoenix Contact 1803293 (MC 1,5/4-G-3,81) header + 1803594 (MC 1,5/4-ST-3,81) plug"
 			(at 228.6 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3034,12 +3397,6 @@
 		)
 		(pin "4"
 			(uuid "154e597e-85d8-5a15-b226-9630631836aa")
-		)
-		(pin "5"
-			(uuid "3e101fce-9c14-512d-9619-2609601d2d38")
-		)
-		(pin "6"
-			(uuid "7909d9f3-fb9e-5a5c-be2e-03004d5d72f1")
 		)
 		(instances
 			(project "esphome-alpha-sign"
@@ -3359,6 +3716,107 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:LED")
+		(at 114.3 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5e4f950b-aef6-58ca-a7ea-263597341f70")
+		(property "Reference" "D2"
+			(at 114.3 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TX"
+			(at 114.3 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric"
+			(at 114.3 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 114.3 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 114.3 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C84256"
+			(at 114.3 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "NationStar NCD0805R1 (red)"
+			(at 114.3 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8c695960-d08f-5610-9745-1fcdbdac269c")
+		)
+		(pin "2"
+			(uuid "739dbab4-bd72-5a47-9a0e-97f542f88c85")
+		)
+		(instances
+			(project "esphome-alpha-sign"
+				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
+					(reference "D2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Interface_UART:MAX3232")
 		(at 139.7 88.9 0)
 		(unit 1)
@@ -3380,7 +3838,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "SP3232EEN-L/TR"
+		(property "Value" "SP3232EEY-L/TR"
 			(at 137.16 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3391,7 +3849,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm"
+		(property "Footprint" "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3424,7 +3882,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C9378"
+		(property "LCSC" "C13482"
 			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3435,7 +3893,7 @@
 				)
 			)
 		)
-		(property "MPN" "MaxLinear SP3232EEN-L/TR"
+		(property "MPN" "MaxLinear SP3232EEY-L/TR"
 			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -3498,6 +3956,208 @@
 			(project "esphome-alpha-sign"
 				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
 					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 139.7 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "72def8bc-d166-552a-a315-230f6af10aa5")
+		(property "Reference" "R2"
+			(at 141.73 160.02 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 139.7 160.02 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 139.7 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 139.7 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 139.7 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
+			(at 139.7 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "560f911d-844f-5f7c-860f-ebaba872fee2")
+		)
+		(pin "2"
+			(uuid "fef84027-f4ff-51dc-b1f5-0054b3cbb2dd")
+		)
+		(instances
+			(project "esphome-alpha-sign"
+				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 165.1 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "87a77eeb-879e-5270-b482-ca1b39852010")
+		(property "Reference" "D3"
+			(at 165.1 157.48 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "RX"
+			(at 165.1 162.56 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric"
+			(at 165.1 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 165.1 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 165.1 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C84256"
+			(at 165.1 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "NationStar NCD0805R1 (red)"
+			(at 165.1 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "05580d25-3351-5b84-aaab-ee848736d2da")
+		)
+		(pin "2"
+			(uuid "1d342127-8476-5c50-9fca-816e49512a11")
+		)
+		(instances
+			(project "esphome-alpha-sign"
+				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
+					(reference "D3")
 					(unit 1)
 				)
 			)
@@ -3601,6 +4261,107 @@
 			(project "esphome-alpha-sign"
 				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
 					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 88.9 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9bba621e-d5d9-5194-9814-9e501e97ada5")
+		(property "Reference" "R1"
+			(at 90.93 160.02 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1k"
+			(at 88.9 160.02 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "UNI-ROYAL 0805W8F1001T5E"
+			(at 88.9 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "552146ed-c6b4-5206-a6e7-40aad2434320")
+		)
+		(pin "2"
+			(uuid "13774a85-3a16-53c9-a5fd-b4e543b331ab")
+		)
+		(instances
+			(project "esphome-alpha-sign"
+				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -3716,7 +4477,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P2.50mm_P5.00mm"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_10x10"
 			(at 88.9 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -3749,7 +4510,18 @@
 				)
 			)
 		)
-		(property "MPN" "Panasonic EEU-FR1C102 (any 1000 uF 16 V, 10 mm, 2.5 or 5 mm pitch)"
+		(property "LCSC" "C3359"
+			(at 88.9 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "Lelon RVT1C102M1010"
 			(at 88.9 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -3871,82 +4643,6 @@
 			(project "esphome-alpha-sign"
 				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
 					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Connector:TestPoint")
-		(at 114.3 160.02 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fe507177-269f-5f2c-929c-1b574a4a7071")
-		(property "Reference" "TP3"
-			(at 114.3 153.16 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 114.3 154.94 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 114.3 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 114.3 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 114.3 160.02 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "76542f53-cff8-5bb9-b557-96fc2f6335ce")
-		)
-		(instances
-			(project "esphome-alpha-sign"
-				(path "/4eaf10aa-723c-5777-85b8-21a9fa340190"
-					(reference "TP3")
 					(unit 1)
 				)
 			)

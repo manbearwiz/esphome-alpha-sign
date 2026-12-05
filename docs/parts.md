@@ -76,8 +76,8 @@ Where the 5 V can come from:
 
 | | External dongle, USB power | External dongle, pin-6 power | Inside the sign | Custom PCB |
 |---|---|---|---|---|
-| Build | Perfboard in a small box on the back, plugged into the jack | Same, no wall adapter | Powered from the sign's supply; antenna out through the plastic end cap | XIAO footprint + MAX3232 + jack |
-| Cables | Power + RJ12 | **RJ12 only** | **None extra** | — |
+| Build | Perfboard in a small box on the back, plugged into the jack | Same, no wall adapter | Powered from the sign's supply; antenna out through the plastic end cap | XIAO sockets + SP3232E + screw terminal ([hardware/](../hardware/)) |
+| Cables | Power + RJ12 | **RJ12 only** | **None extra** | **One cord**, cut and wired into the terminal |
 | Opens the sign? | No | No | **Yes** | — |
 | Risk | Lowest | Brownouts under Wi-Fi peaks (the capacitor handles them in testing) | Mains safety | Design time |
 

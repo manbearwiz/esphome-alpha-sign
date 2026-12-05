@@ -31,7 +31,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "acaa8836-9524-49a8-938f-98b9ec9fa20d")
+		(uuid "e2ad8201-8683-4c4a-8253-09a5b97cd2e3")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -42,7 +42,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "1e55bd93-5559-4e3b-a3f8-e922b7179320")
+		(uuid "dbf6d838-d8b0-465e-a987-d2a3641648af")
 		(effects
 			(font
 				(size 1.27 1.27)
