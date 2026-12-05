@@ -9,6 +9,8 @@ A 47 × 22 mm board to replace the [perfboard build](../docs/perfboard.md). [JLC
 - **Schematic:** KiCad's electrical rules check is clean, and the netlist matches the intended circuit net for net.
 - **Layout:** KiCad's design rules check is clean with every check turned on: no clearance problems, no unconnected pads, and no differences from the schematic.
 
+[CI](../.github/workflows/hardware.yml) runs both checks on every change under `hardware/`.
+
 [esphome-alpha-sign.pdf](esphome-alpha-sign.pdf) shows the schematic without KiCad. To edit either one, open `esphome-alpha-sign.kicad_pro` in [KiCad](https://www.kicad.org/) 10.
 
 ## The circuit

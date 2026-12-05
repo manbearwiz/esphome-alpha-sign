@@ -1,0 +1,33 @@
+name: Hardware
+
+on:
+  push:
+    branches: [master]
+    paths: ["hardware/**", ".github/workflows/hardware.yml"]
+  pull_request:
+    paths: ["hardware/**", ".github/workflows/hardware.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kicad:
+    name: KiCad ERC and DRC
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root  # so actions/checkout can write the workspace
+    env:
+      KICAD_CONFIG_HOME: /tmp/kicad
+    defaults:
+      run:
+        working-directory: hardware
+    steps:
+      - uses: actions/checkout@v4
+      - name: Default library tables
+        run: mkdir -p /tmp/kicad/10.0 && cp /usr/share/kicad/template/sym-lib-table /usr/share/kicad/template/fp-lib-table /tmp/kicad/10.0/
+      - name: Electrical rules check
+        run: kicad-cli sch erc --severity-all --exit-code-violations -o erc.rpt esphome-alpha-sign.kicad_sch || { cat erc.rpt; exit 1; }
+      - name: Design rules check, including the schematic match
+        run: kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations -o drc.rpt esphome-alpha-sign.kicad_pcb || { cat drc.rpt; exit 1; }
