@@ -98,6 +98,35 @@ inline std::string write_priority(const std::string &text, const std::string &mo
 
 inline std::string clear_priority() { return std::string("A") + PRIORITY; }
 
+// STRING files "1" to "3" hold the Value 1 to 3 entities. Message text shows one with {value1}
+// to {value3} (from MARKUP), and rewriting a STRING changes it in place, without the blank and
+// restart that rewriting the TEXT file causes.
+static const char VALUE_LABELS[] = "123";
+static const size_t VALUE_SIZE = 32;
+
+// The sign's file table: TEXT file A (256 bytes, always shown) and the value STRING files
+// (locked, VALUE_SIZE bytes). This erases every file, so everything has to be written again.
+inline std::string memory_config() {
+  std::string cmd = "E$AAU0100FF00";
+  for (const char *label = VALUE_LABELS; *label; label++) {
+    cmd += *label;
+    cmd += "BL00200000";
+  }
+  return cmd;
+}
+
+// A STRING holds plain characters only: no tags or page breaks. Anything outside printable
+// ASCII becomes '?'.
+inline std::string write_string(char label, const std::string &text) {
+  std::string cmd = "G";
+  cmd += label;
+  for (size_t i = 0; i < text.size() && i < VALUE_SIZE; i++) {
+    unsigned char ch = text[i];
+    cmd += (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '?';
+  }
+  return cmd;
+}
+
 inline std::string set_time(int hour, int minute) {
   char buf[8];
   snprintf(buf, sizeof(buf), "E %02d%02d", hour, minute);

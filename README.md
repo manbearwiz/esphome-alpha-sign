@@ -9,9 +9,10 @@ Everything here was built and tested on an **Alpha 220C** (one line, 120 × 7 pi
 ## What you get in Home Assistant
 
 - A **Message** box, with `|` for page breaks and tags like `{red}HOT {green}DOGS` or `{flash}SALE{/flash}`
+- Three **Value** boxes for live numbers, like a temperature, that update without blanking the sign
 - **Mode** and **Color** pickers: scroll, flash, fireworks, rainbow and 30-odd more
 - A **Display** on/off switch, a **Speaker** switch and a **Sign online** sensor
-- Actions for automations: timed alerts on top of the normal message, and beeps
+- Actions for automations: timed alerts on top of the normal message, ending them early, and beeps
 - The sign's clock kept set from Home Assistant, even after a power cut
 
 ```yaml

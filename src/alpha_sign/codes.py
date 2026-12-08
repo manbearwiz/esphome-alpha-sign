@@ -54,4 +54,5 @@ def markup():
         "nohold": "\x09",  # no pause after the mode effect
     })
     tags.update({f"speed{n}": chr(0x14 + n) for n in range(1, 6)})  # {speed1} slowest .. {speed5} fastest
+    tags.update({f"value{n}": "\x10" + str(n) for n in range(1, 4)})  # STRING files "1".."3"
     return tags

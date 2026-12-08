@@ -18,6 +18,8 @@ esphome:
     priority: -100
     then:
       - delay: 5s
+      - script.execute: setup_sign
+      - script.wait: setup_sign
       - script.execute: poll_sign
 
 external_components:
@@ -38,7 +40,7 @@ logger:
   hardware_uart: USB_SERIAL_JTAG # keep logs on USB, off the sign's UART
 
 api: # the device's YAML adds the encryption key
-  # Home Assistant actions: esphome.<name>_show_message and esphome.<name>_beep
+  # Home Assistant actions: esphome.<name>_show_message, _clear_message and _beep
   # (with the default name: esphome.alpha_sign_show_message).
   actions:
     - action: show_message
@@ -98,6 +100,11 @@ api: # the device's YAML adds the encryption key
                   id(message_box).publish_state(message.str());
                   id(display_switch).publish_state(true);
               - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
+    # End a timed show_message now: back to the Message box, or to blank if the Display is off.
+    - action: clear_message
+      then:
+        - script.stop: revert_message
+        - script.execute: restore_priority
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
@@ -203,14 +210,25 @@ script:
                 id: send_cmd
                 cmd: !lambda return alpha_sign::set_day_of_week(id(ha_time).now().day_of_week);
 
-  # After a power cut the sign forgets the clock and turns the speaker back on.
-  - id: restore_after_power_loss
+  # Put the sign in a known state: set up its files (which erases them), then send everything
+  # again. At boot, and after a power cut, since the sign may have been off when the ESP32 booted.
+  # (A power cut also loses the clock and turns the speaker back on.)
+  - id: setup_sign
+    mode: single
     then:
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::memory_config(); }
+      - script.wait: send_cmd
+      - delay: 1s # the sign needs a moment after a new file table
+      - script.execute: resend_message
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', id(value_1).state);" }
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', id(value_2).state);" }
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('3', id(value_3).state);" }
+      - script.execute: restore_priority
       - script.execute: sync_clock
       - script.execute:
           id: send_cmd
           cmd: !lambda return alpha_sign::speaker(id(speaker).state);
-      - script.execute: restore_priority # in case the priority file didn't survive either
+      - script.wait: send_cmd
 
   # Ask the sign for its date: proves it's answering, and 01/01/98 means it lost power.
   - id: poll_sign
@@ -228,8 +246,8 @@ script:
           if (!ok) {
             ESP_LOGW("alpha", "No valid reply from the sign");
           } else if (data == std::string("E;") + alpha_sign::POWER_ON_DATE) {
-            ESP_LOGW("alpha", "Sign clock reads 01/01/98 (power cut?); restoring clock and speaker");
-            id(restore_after_power_loss).execute();
+            ESP_LOGW("alpha", "Sign clock reads 01/01/98 (power cut?); setting it up again");
+            id(setup_sign).execute();
           } else {
             ESP_LOGD("alpha", "Sign date reply: %s", data.c_str());
           }
@@ -252,6 +270,38 @@ text:
       - script.execute:
           id: send_cmd
           cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
+  # Short values that change often (a temperature, a countdown). The Message box shows them with
+  # {value1} to {value3}, and changing one updates it in place: no blank, and no restart of the pages.
+  - platform: template
+    name: Value 1
+    id: value_1
+    mode: text
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', x);" }
+  - platform: template
+    name: Value 2
+    id: value_2
+    mode: text
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', x);" }
+  - platform: template
+    name: Value 3
+    id: value_3
+    mode: text
+    max_length: 32
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('3', x);" }
 
 select:
   - platform: template

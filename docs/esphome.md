@@ -42,6 +42,7 @@ For more signs, add one device per sign, each with its own `name`.
 | Entity | What it does |
 |---|---|
 | **Message** (text) | What the sign shows. `\|` or a newline starts a new page, and [tags](#styling-text) like `{red}` style it. Up to 125 characters of printable ASCII; anything else shows as `?`. |
+| **Value 1**, **Value 2**, **Value 3** (text) | Short values that change often, like a temperature. The Message box shows them with `{value1}` to `{value3}`, and changing one updates the sign in place, with no blank and no restart of the pages. Up to 32 characters, no tags. |
 | **Mode**, **Color** (selects) | How the message is shown. Changing either re-sends the message. |
 | **Display** (switch) | Off blanks the sign; on brings the message back. The 220C has no standby mode, but the LEDs are most of its power draw. |
 | **Speaker** (switch) | Off by default. Needed for beeps. |
@@ -54,7 +55,7 @@ The device also keeps the sign's clock set from Home Assistant's time: on connec
 
 ## Automations
 
-The device adds two actions, named after the device (these are for `name: alpha-sign`):
+The device adds three actions, named after the device (these are for `name: alpha-sign`):
 
 ```yaml
 # Flash "DOORBELL" in red for 30 seconds, then go back to the Message box's text
@@ -64,6 +65,10 @@ data:
   mode: flash      # optional; default = the Mode select
   color: red       # optional; default = the Color select
   seconds: 30      # optional; on top of the Message box for this long. 0 (default) = replace the Message box
+```
+
+```yaml
+action: esphome.alpha_sign_clear_message   # end a timed message now
 ```
 
 ```yaml
@@ -86,6 +91,7 @@ Tags inside the text change color or style partway through a message, in the Mes
 | `{wide}` … `{/wide}` | Double-width characters |
 | `{speed1}` … `{speed5}` | Effect speed, slowest to fastest (4 is the default) |
 | `{time}` | The sign's clock |
+| `{value1}`, `{value2}`, `{value3}` | The Value 1 to 3 entities |
 | `{nohold}` | No pause after the mode's effect |
 
 For example `{red}HOT {green}DOGS` or `{amber}OPEN{flash}!{/flash}`. Unknown tags show as typed.
@@ -94,9 +100,11 @@ For example `{red}HOT {green}DOGS` or `{amber}OPEN{flash}!{/flash}`. Unknown tag
 
 Both use the sign's **priority file**, a built-in message slot that shows on top of everything else and needs no setup. Clearing it brings back the normal message, so the Message box's text is never rewritten.
 
-- A timed `show_message` (with `seconds`) goes in the priority file, and is cleared when the time is up.
+- A timed `show_message` (with `seconds`) goes in the priority file, and is cleared when the time is up, or by `clear_message`.
 - The Display switch, when off, puts a blank page in the priority file. Message box, Mode and Color changes still go to the sign, out of sight, and appear when you turn it back on.
 - A timed `show_message` while the display is off shows, then goes back to blank. An untimed one replaces the Message box and turns the display back on.
+
+Only one timed message shows at a time: a new one replaces the last, and `clear_message` clears whichever is showing.
 
 The priority file is in the protocol manual for every Alpha sign, but it hasn't been tested on a 220C yet. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
 
@@ -110,6 +118,107 @@ actions:
   - action: switch.turn_off
     target:
       entity_id: switch.alpha_sign_display
+```
+
+### A dashboard with alerts
+
+A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
+
+This dashboard shows the weather (`PARTLY CLOUDY 28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), and a Christmas countdown in December:
+
+```yaml
+alias: Sign dashboard
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: weather.home # any change, attributes included
+  - trigger: time
+    at: "00:00:05" # a new day for the countdown
+  - trigger: homeassistant
+    event: start
+variables:
+  w: weather.home
+  weather_text: >-
+    {%- set words = {
+      'clear-night': 'CLEAR', 'cloudy': 'CLOUDY', 'exceptional': 'SEVERE WEATHER',
+      'fog': 'FOG', 'hail': 'HAIL', 'lightning': 'LIGHTNING',
+      'lightning-rainy': 'THUNDERSTORMS', 'partlycloudy': 'PARTLY CLOUDY',
+      'pouring': 'HEAVY RAIN', 'rainy': 'RAIN', 'snowy': 'SNOW', 'snowy-rainy': 'SLEET',
+      'sunny': 'SUNNY', 'windy': 'WINDY', 'windy-variant': 'WINDY'} -%}
+    {%- if has_value(w) -%}
+    {{ words.get(states(w), states(w) | upper) }} {{ state_attr(w, 'temperature') | round(0) | int }}{{ (state_attr(w, 'temperature_unit') or 'F') | replace('°', '') }}
+    {%- else -%}NO WEATHER{%- endif -%}
+  wind_text: >-
+    {%- set s = state_attr(w, 'wind_speed') -%}
+    {%- set g = state_attr(w, 'wind_gust_speed') -%}
+    {%- if s is number -%}
+    WIND {{ s | round(0) | int }}{% if g is number and g > s %}-{{ g | round(0) | int }}{% endif %} {{ (state_attr(w, 'wind_speed_unit') or '') | upper | replace(' ', '') }}
+    {%- endif -%}
+  message: >-
+    {%- set days = (now().replace(month=12, day=25).date() - now().date()).days -%}
+    {amber}{value1}
+    {%- if wind_text %}|{amber}{value2}{% endif -%}
+    {%- if now().month == 12 and days > 1 %}|{green}{{ days }} DAYS TO XMAS
+    {%- elif days == 1 %}|{green}1 DAY TO XMAS
+    {%- elif days == 0 %}|{rainbow1}MERRY CHRISTMAS!{% endif -%}
+actions:
+  # Only send what changed: the values update in place, but a new Message blanks the sign briefly.
+  - if: "{{ states('text.alpha_sign_value_1') != weather_text }}"
+    then:
+      - action: text.set_value
+        target: { entity_id: text.alpha_sign_value_1 }
+        data: { value: "{{ weather_text }}" }
+  - if: "{{ states('text.alpha_sign_value_2') != wind_text }}"
+    then:
+      - action: text.set_value
+        target: { entity_id: text.alpha_sign_value_2 }
+        data: { value: "{{ wind_text }}" }
+  - if: "{{ states('text.alpha_sign_message') != message }}"
+    then:
+      - action: text.set_value
+        target: { entity_id: text.alpha_sign_message }
+        data: { value: "{{ message }}" }
+```
+
+The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode.
+
+An alert driven by a toggle helper, here one that a washer automation turns on when a load finishes and off when it's emptied. The 4-hour `seconds` is a failsafe in case the helper never turns off. The last two triggers show the alert again if the sign was blanked or restarted while it was up:
+
+```yaml
+alias: Sign laundry alert
+mode: queued
+triggers:
+  - trigger: state
+    entity_id: input_boolean.laundry_done
+    to: "on"
+  - trigger: state
+    entity_id: input_boolean.laundry_done
+    to: "off"
+    id: clear
+  - trigger: state
+    entity_id: switch.alpha_sign_display
+    to: "on"
+  - trigger: state
+    entity_id: binary_sensor.alpha_sign_sign_online
+    to: "on"
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: clear
+        sequence:
+          - action: esphome.alpha_sign_clear_message
+      - conditions:
+          - condition: state
+            entity_id: input_boolean.laundry_done
+            state: "on"
+        sequence:
+          - action: esphome.alpha_sign_show_message
+            data:
+              message: LAUNDRY DONE!
+              mode: flash
+              color: red
+              seconds: 14400
 ```
 
 ## Power from the sign
@@ -127,4 +236,5 @@ If the fuse does trip, data still works and nothing is damaged, but that sign th
 
 - The YAML package does almost everything with ESPHome's standard building blocks: template entities, scripts, an interval and Home Assistant time.
 - The [alpha_sign component](../esphome/components/alpha_sign) is a small C++ header with the protocol helpers the lambdas call: packet framing, checksums and text cleanup.
+- At boot, and after the sign loses power, the ESP32 sets up the sign's files: TEXT file A for the Message box and three STRING files for the Values. That erases whatever the sign had stored, so it then sends the Message box, the Values, the Display state, the clock and the Speaker setting again.
 - The mode and color tables aren't written in C++. At compile time, the component's `__init__.py` reads them from the Python library's [codes.py](../src/alpha_sign/codes.py) and generates them, so there's one copy for both.

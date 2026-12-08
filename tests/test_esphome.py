@@ -31,6 +31,17 @@ def test_color_select_lists_every_color():
     assert sorted(_selects()["Color"]) == sorted(codes.COLORS)
 
 
+def test_every_value_tag_has_a_value_entity():
+    # {valueN} calls STRING file "N"; the package's "Value N" text writes it.
+    config = yaml.load(PACKAGE.read_text(encoding="utf-8"), Loader=_EsphomeLoader)
+    texts = {t["name"] for t in config["text"]}
+    tags = [t for t in codes.markup() if t.startswith("value")]
+    assert tags
+    for tag in tags:
+        assert f"Value {tag[len('value'):]}" in texts
+    assert f'VALUE_LABELS[] = "{"".join(t[len("value"):] for t in sorted(tags))}"' in HEADER.read_text(encoding="utf-8")
+
+
 def test_header_has_no_hand_written_tables():
     # The tables are generated from codes.py by the component's __init__.py.
     header = HEADER.read_text(encoding="utf-8")
