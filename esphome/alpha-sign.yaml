@@ -48,7 +48,7 @@ api: # the device's YAML adds the encryption key
       variables:
         message:
           type: string
-          description: Text to show (up to 125 characters). "|" starts a new page; {red}, {flash} etc. style it.
+          description: Text to show (up to 250 characters, or 125 with seconds). "|" starts a new page; {red}, {flash} etc. style it.
           example: DOORBELL
         mode:
           type: string
@@ -262,7 +262,7 @@ text:
     name: Message
     id: message_box
     mode: text
-    max_length: 125
+    max_length: 250 # + the mode and color header fits TEXT file A (256 bytes)
     optimistic: true
     restore_value: true
     initial_value: ""
@@ -276,7 +276,7 @@ text:
     name: Value 1
     id: value_1
     mode: text
-    max_length: 32
+    max_length: 125
     optimistic: true
     restore_value: true
     initial_value: ""
@@ -286,7 +286,7 @@ text:
     name: Value 2
     id: value_2
     mode: text
-    max_length: 32
+    max_length: 125
     optimistic: true
     restore_value: true
     initial_value: ""
@@ -296,7 +296,7 @@ text:
     name: Value 3
     id: value_3
     mode: text
-    max_length: 32
+    max_length: 125
     optimistic: true
     restore_value: true
     initial_value: ""

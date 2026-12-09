@@ -102,15 +102,17 @@ inline std::string clear_priority() { return std::string("A") + PRIORITY; }
 // to {value3} (from MARKUP), and rewriting a STRING changes it in place, without the blank and
 // restart that rewriting the TEXT file causes.
 static const char VALUE_LABELS[] = "123";
-static const size_t VALUE_SIZE = 32;
+static const size_t VALUE_SIZE = 125;  // the most a STRING file can hold
 
 // The sign's file table: TEXT file A (256 bytes, always shown) and the value STRING files
 // (locked, VALUE_SIZE bytes). This erases every file, so everything has to be written again.
 inline std::string memory_config() {
+  char entry[11];  // "BL" + size in 4 hex digits + "0000"
+  snprintf(entry, sizeof(entry), "BL%04X0000", static_cast<unsigned>(VALUE_SIZE));
   std::string cmd = "E$AAU0100FF00";
   for (const char *label = VALUE_LABELS; *label; label++) {
     cmd += *label;
-    cmd += "BL00200000";
+    cmd += entry;
   }
   return cmd;
 }

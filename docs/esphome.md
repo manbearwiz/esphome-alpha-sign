@@ -41,8 +41,8 @@ For more signs, add one device per sign, each with its own `name`.
 
 | Entity | What it does |
 |---|---|
-| **Message** (text) | What the sign shows. `\|` or a newline starts a new page, and [tags](#styling-text) like `{red}` style it. Up to 125 characters of printable ASCII; anything else shows as `?`. |
-| **Value 1**, **Value 2**, **Value 3** (text) | Short values that change often, like a temperature. The Message box shows them with `{value1}` to `{value3}`, and changing one updates the sign in place, with no blank and no restart of the pages. Up to 32 characters, no tags. |
+| **Message** (text) | What the sign shows. `\|` or a newline starts a new page, and [tags](#styling-text) like `{red}` style it. Up to 250 characters of printable ASCII; anything else shows as `?`. |
+| **Value 1**, **Value 2**, **Value 3** (text) | Values that change often, like a temperature or the song playing. The Message box shows them with `{value1}` to `{value3}`, and changing one updates the sign in place, with no blank and no restart of the pages. Up to 125 characters, no tags. |
 | **Mode**, **Color** (selects) | How the message is shown. Changing either re-sends the message. |
 | **Display** (switch) | Off blanks the sign; on brings the message back. The 220C has no standby mode, but the LEDs are most of its power draw. |
 | **Speaker** (switch) | Off by default. Needed for beeps. |
@@ -154,7 +154,7 @@ For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the D
 
 A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
 
-This dashboard shows the weather (`PARTLY CLOUDY 28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
+This dashboard shows the weather (`PARTLY CLOUDY 28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
 
 ```yaml
 alias: Sign dashboard
@@ -169,8 +169,11 @@ triggers:
   - trigger: state
     entity_id: binary_sensor.alpha_sign_sign_online
     to: "on" # back after a power cut
+  - trigger: state
+    entity_id: media_player.kitchen_speaker # play, pause, and each new song
 variables:
   w: weather.forecast_home
+  p: media_player.kitchen_speaker
   weather_text: >-
     {%- set words = {
       'clear-night': 'CLEAR', 'cloudy': 'CLOUDY', 'exceptional': 'SEVERE WEATHER',
@@ -187,10 +190,23 @@ variables:
     {%- if s is number -%}
     WIND {{ s | round(0) | int }}{% if g is number and g > s %}-{{ g | round(0) | int }}{% endif %} {{ (state_attr(w, 'wind_speed_unit') or '') | upper | replace(' ', '') }}
     {%- endif -%}
+  # "Title - Artist" while the speaker plays, with version suffixes (" - 2005", " - Remastered")
+  # dropped, curly quotes and dashes straightened, and accents removed (é to e).
+  song_text: >-
+    {%- if is_state(p, 'playing') and state_attr(p, 'media_title') -%}
+    {%- set title = state_attr(p, 'media_title')
+      | replace('’', "'") | replace('‘', "'") | replace('“', '"') | replace('”', '"')
+      | replace('–', '-') | replace('—', '-') | replace('…', '...')
+      | regex_replace('\s+-\s+(\d{4}|[^-]*(remaster|version|edit|mix|live|mono|stereo)[^-]*)$', '', ignorecase=true) -%}
+    {%- set artist = state_attr(p, 'media_artist') -%}
+    {%- set text = title ~ (' - ' ~ artist if artist else '') -%}
+    {%- for ch in text %}{{ ch if ch is match('[ -~]') else ch | slugify }}{% endfor -%}
+    {%- endif -%}
   message: >-
     {%- set days = (now().replace(month=12, day=25).date() - now().date()).days -%}
     {speed1}{amber}{value1}
     {%- if wind_text %}|{speed1}{amber}{value2}{% endif -%}
+    {%- if song_text %}{mode:scroll}{speed3}{orange}{value3}{% endif -%}
     {%- if now().month == 12 and days > 1 %}{mode:snow}{speed1}{green}{{ days }} DAYS TO XMAS
     {%- elif days == 1 %}{mode:snow}{speed1}{green}1 DAY TO XMAS
     {%- elif days == 0 %}{mode:starburst}{speed1}{rainbow1}MERRY CHRISTMAS!{% endif -%}
@@ -206,6 +222,11 @@ actions:
       - action: text.set_value
         target: { entity_id: text.alpha_sign_value_2 }
         data: { value: "{{ wind_text }}" }
+  - if: "{{ song_text and states('text.alpha_sign_value_3') != song_text }}"
+    then:
+      - action: text.set_value
+        target: { entity_id: text.alpha_sign_value_3 }
+        data: { value: "{{ song_text[:125] }}" }
   - if: "{{ states('text.alpha_sign_message') != message }}"
     then:
       - action: text.set_value
@@ -213,7 +234,7 @@ actions:
         data: { value: "{{ message }}" }
 ```
 
-The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, and the countdown snows in with `{mode:snow}`.
+The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, and the countdown snows in with `{mode:snow}`. While the kitchen speaker plays, the song scrolls by between the wind and the countdown; a new song updates Value 3 in place, and only starting or stopping the music rewrites the Message.
 
 An alert driven by a toggle helper. Create one under Settings → Devices & services → Helpers → Toggle, named **Laundry done** (`input_boolean.laundry_done`), and have your washer automations set it:
 
