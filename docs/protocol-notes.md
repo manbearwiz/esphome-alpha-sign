@@ -60,7 +60,7 @@ Label `"0"` is a built-in 125-byte TEXT file that needs no memory setup. Writing
 
 Besides color (`1CH`), the manual lists flash on/off (`07H` + `"1"`/`"0"`), wide on/off (`12H`/`11H`), speed (`15H`–`19H`), no-hold (`09H`) and call-time (`13H`). The library and the ESPHome component expose these as `{tags}` in message text. Colors, wide text, call-time and speed work on the 220C (in hold mode, a slower speed keeps each page up longer); flash and no-hold haven't been checked yet.
 
-A TEXT file can also hold more than one mode field (`ESC` position mode), each starting a section shown with its own mode; the `{mode:NAME}` tags write one mid-message.
+A TEXT file can also hold more than one mode field (`ESC` position mode), each starting a section shown with its own mode; the `{mode:NAME}` tags write one mid-message. This works on the 220C (checked with snow after two hold pages).
 
 ## STRING files: live values without flicker
 
