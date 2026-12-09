@@ -51,6 +51,8 @@ For more signs, add one device per sign, each with its own `name`.
 | Wi-Fi signal, Uptime, Reset reason (diagnostics) | Uptime and Reset reason make brownouts visible when powered from the sign. |
 | External antenna (config switch) | Switches the XIAO to its U.FL antenna connector. |
 
+The examples below use the entity IDs you get with the package's default names (`switch.alpha_sign_display`, `text.alpha_sign_value_1`, …). If you renamed the device in Home Assistant, or it had another name before, yours may differ: check under Settings → Devices & services → Entities.
+
 The device also keeps the sign's clock set from Home Assistant's time: on connect, every hour, and right after a power cut. The sign loses its clock and turns its speaker back on whenever it loses power; the ESP32 notices (the date reads 01/01/98) and restores both.
 
 ## Automations
@@ -89,12 +91,13 @@ Tags inside the text change color or style partway through a message, in the Mes
 | `{red}`, `{green}`, `{amber}`, … (any color name) | Color of what follows |
 | `{flash}` … `{/flash}` | Flashing characters |
 | `{wide}` … `{/wide}` | Double-width characters |
-| `{speed1}` … `{speed5}` | Effect speed, slowest to fastest (4 is the default) |
+| `{speed1}` … `{speed5}` | Effect speed, slowest to fastest (4 is the default). In hold mode, slower also means each page stays up longer. |
+| `{mode:snow}`, `{mode:starburst}`, … (any mode name) | Starts a new section shown with that mode, like a page break with its own effect |
 | `{time}` | The sign's clock |
 | `{value1}`, `{value2}`, `{value3}` | The Value 1 to 3 entities |
 | `{nohold}` | No pause after the mode's effect |
 
-For example `{red}HOT {green}DOGS` or `{amber}OPEN{flash}!{/flash}`. Unknown tags show as typed.
+For example `{red}HOT {green}DOGS`, `{amber}OPEN{flash}!{/flash}` or `{green}OPEN{mode:snow}{red}BRR`. Unknown tags show as typed. The Mode select sets the mode of the first section; after the last, the sign starts over from the first.
 
 ### Timed messages and the Display switch
 
@@ -108,36 +111,66 @@ Only one timed message shows at a time: a new one replaces the last, and `clear_
 
 The priority file is in the protocol manual for every Alpha sign, but it hasn't been tested on a 220C yet. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
 
-Blank the sign overnight:
+Blank the sign at bedtime, here when both phones are on their chargers (the Home Assistant Companion app's `is_charging` sensors), and add the action to an existing bedtime automation if you have one:
 
 ```yaml
+alias: Sign off at bedtime
 triggers:
-  - trigger: time
-    at: "23:00:00"
+  - trigger: state
+    entity_id: [binary_sensor.phone_1_is_charging, binary_sensor.phone_2_is_charging]
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: [binary_sensor.phone_1_is_charging, binary_sensor.phone_2_is_charging]
+    state: "on"
 actions:
   - action: switch.turn_off
     target:
       entity_id: switch.alpha_sign_display
 ```
 
+And back on when either phone comes off its charger. The `charger_type` sensor is more reliable for this than `is_charging`, which can turn off while the phone is still plugged in, for example when the battery is full:
+
+```yaml
+alias: Sign on when a phone is unplugged
+triggers:
+  - trigger: state
+    entity_id: [sensor.phone_1_charger_type, sensor.phone_2_charger_type]
+    to: none
+    not_from: [unknown, unavailable]
+conditions:
+  - condition: state
+    entity_id: switch.alpha_sign_display
+    state: "off"
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.alpha_sign_display
+```
+
+For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the Display off.
+
 ### A dashboard with alerts
 
 A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
 
-This dashboard shows the weather (`PARTLY CLOUDY 28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), and a Christmas countdown in December:
+This dashboard shows the weather (`PARTLY CLOUDY 28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
 
 ```yaml
 alias: Sign dashboard
 mode: queued
 triggers:
   - trigger: state
-    entity_id: weather.home # any change, attributes included
+    entity_id: weather.forecast_home # any change, attributes included
   - trigger: time
     at: "00:00:05" # a new day for the countdown
   - trigger: homeassistant
     event: start
+  - trigger: state
+    entity_id: binary_sensor.alpha_sign_sign_online
+    to: "on" # back after a power cut
 variables:
-  w: weather.home
+  w: weather.forecast_home
   weather_text: >-
     {%- set words = {
       'clear-night': 'CLEAR', 'cloudy': 'CLOUDY', 'exceptional': 'SEVERE WEATHER',
@@ -156,11 +189,11 @@ variables:
     {%- endif -%}
   message: >-
     {%- set days = (now().replace(month=12, day=25).date() - now().date()).days -%}
-    {amber}{value1}
-    {%- if wind_text %}|{amber}{value2}{% endif -%}
-    {%- if now().month == 12 and days > 1 %}|{green}{{ days }} DAYS TO XMAS
-    {%- elif days == 1 %}|{green}1 DAY TO XMAS
-    {%- elif days == 0 %}|{rainbow1}MERRY CHRISTMAS!{% endif -%}
+    {speed1}{amber}{value1}
+    {%- if wind_text %}|{speed1}{amber}{value2}{% endif -%}
+    {%- if now().month == 12 and days > 1 %}{mode:snow}{speed1}{green}{{ days }} DAYS TO XMAS
+    {%- elif days == 1 %}{mode:snow}{speed1}{green}1 DAY TO XMAS
+    {%- elif days == 0 %}{mode:starburst}{speed1}{rainbow1}MERRY CHRISTMAS!{% endif -%}
 actions:
   # Only send what changed: the values update in place, but a new Message blanks the sign briefly.
   - if: "{{ states('text.alpha_sign_value_1') != weather_text }}"
@@ -180,9 +213,23 @@ actions:
         data: { value: "{{ message }}" }
 ```
 
-The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode.
+The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, and the countdown snows in with `{mode:snow}`.
 
-An alert driven by a toggle helper, here one that a washer automation turns on when a load finishes and off when it's emptied. The 4-hour `seconds` is a failsafe in case the helper never turns off. The last two triggers show the alert again if the sign was blanked or restarted while it was up:
+An alert driven by a toggle helper. Create one under Settings → Devices & services → Helpers → Toggle, named **Laundry done** (`input_boolean.laundry_done`), and have your washer automations set it:
+
+```yaml
+# When a load starts (clears a leftover alert from the last load)
+- action: input_boolean.turn_off
+  target: { entity_id: input_boolean.laundry_done }
+# When a load finishes
+- action: input_boolean.turn_on
+  target: { entity_id: input_boolean.laundry_done }
+# When it's emptied, e.g. from a "Mark as emptied" notification action
+- action: input_boolean.turn_off
+  target: { entity_id: input_boolean.laundry_done }
+```
+
+Then this automation shows the alert while the helper is on. The 4-hour `seconds` is a failsafe in case the helper never turns off. The last two triggers show the alert again if the sign was blanked or restarted while it was up:
 
 ```yaml
 alias: Sign laundry alert

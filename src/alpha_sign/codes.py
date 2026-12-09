@@ -44,7 +44,7 @@ def all_modes():
 
 
 def markup():
-    """Inline tags for message text, e.g. "{red}HOT {green}DOGS" or "{flash}SALE{/flash}".
+    """Inline tags for message text, e.g. "{red}HOT {green}DOGS", "{flash}SALE{/flash}" or "{mode:snow}BRR".
     Tag name -> the control characters it stands for. Unknown {tags} are left as plain text."""
     tags = {name: "\x1c" + code for name, code in COLORS.items()}  # {red}, {amber}, {rainbow1}...
     tags.update({
@@ -55,4 +55,6 @@ def markup():
     })
     tags.update({f"speed{n}": chr(0x14 + n) for n in range(1, 6)})  # {speed1} slowest .. {speed5} fastest
     tags.update({f"value{n}": "\x10" + str(n) for n in range(1, 4)})  # STRING files "1".."3"
+    # {mode:snow}, {mode:hold}...: a new mode field; what follows is a new section with that effect
+    tags.update({f"mode:{name}": "\x1b " + code for name, code in all_modes().items()})
     return tags

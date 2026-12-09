@@ -73,6 +73,8 @@ def test_parse_reply_ignores_noise_and_finds_every_frame():
     ("{flash}SALE{/flash}!", b"\x071SALE\x070!"),
     ("{speed5}FAST", b"\x19FAST"),
     ("IT IS {time}", b"IT IS \x13"),
+    ("HI{mode:snow}BRR", b"HI\x1b n2BRR"),  # a new section in another mode
+    ("{mode:hold}X", b"\x1b bX"),
     ("{nope} {red", b"{nope} {red"),  # unknown or unclosed tags stay as text
 ])
 def test_printable_markup(text, expected):

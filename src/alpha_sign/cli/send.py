@@ -4,7 +4,7 @@ Examples (set ALPHA_PORT once, or pass --port):
     alpha-send "HELLO"
     alpha-send "HOT DOGS" --mode flash --color red
     alpha-send "GOOD|MORNING"              # "|" starts a new page
-    alpha-send "{red}HOT {green}DOGS"      # {tags}: colors, {flash}, {wide}, {speed1}-{speed5}, {time}
+    alpha-send "{red}HOT {green}DOGS"      # {tags}: colors, {flash}, {wide}, {speed1}-{speed5}, {time}, {mode:snow}
     alpha-send "BOOM" --mode fireworks
     alpha-send "DOORBELL" --priority       # on top of the normal message...
     alpha-send --clear-priority            # ...until cleared
