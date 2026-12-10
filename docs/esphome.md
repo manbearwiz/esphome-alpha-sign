@@ -111,33 +111,37 @@ Only one timed message shows at a time: a new one replaces the last, and `clear_
 
 The priority file is in the protocol manual for every Alpha sign, but it hasn't been tested on a 220C yet. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
 
-Blank the sign at bedtime, here when both phones are on their chargers (the Home Assistant Companion app's `is_charging` sensors), and add the action to an existing bedtime automation if you have one:
+Blank the sign at bedtime, here when both phones are on their chargers. Make one helper that's on while every phone is plugged in, so a new phone means editing the helper instead of every automation. Under Settings → Devices & services → Helpers → Template → Binary sensor, name it **Phones plugged in** and use the Home Assistant Companion app's `charger_type` sensors; `is_charging` can turn off while a phone is still plugged in, for example when it pauses charging at 80%:
+
+```jinja
+{%- set phones = ['sensor.phone_1_charger_type', 'sensor.phone_2_charger_type'] -%}
+{{ phones | map('states') | select('eq', 'none') | list | count == 0 }}
+```
+
+Under its advanced options, set the availability template to the same `phones` line followed by `{{ phones | map('states') | select('in', ['unknown', 'unavailable']) | list | count == 0 }}`, so a phone that drops off doesn't count as unplugged. Then turn the sign off five minutes after both are plugged in, or add the action to an existing bedtime automation:
 
 ```yaml
 alias: Sign off at bedtime
 triggers:
   - trigger: state
-    entity_id: [binary_sensor.phone_1_is_charging, binary_sensor.phone_2_is_charging]
+    entity_id: binary_sensor.phones_plugged_in
     to: "on"
-conditions:
-  - condition: state
-    entity_id: [binary_sensor.phone_1_is_charging, binary_sensor.phone_2_is_charging]
-    state: "on"
+    for: { minutes: 5 }
 actions:
   - action: switch.turn_off
     target:
       entity_id: switch.alpha_sign_display
 ```
 
-And back on when either phone comes off its charger. The `charger_type` sensor is more reliable for this than `is_charging`, which can turn off while the phone is still plugged in, for example when the battery is full:
+And back on when either phone comes off its charger:
 
 ```yaml
 alias: Sign on when a phone is unplugged
 triggers:
   - trigger: state
-    entity_id: [sensor.phone_1_charger_type, sensor.phone_2_charger_type]
-    to: none
-    not_from: [unknown, unavailable]
+    entity_id: binary_sensor.phones_plugged_in
+    from: "on"
+    to: "off"
 conditions:
   - condition: state
     entity_id: switch.alpha_sign_display
@@ -284,8 +288,8 @@ actions:
           - action: esphome.alpha_sign_show_message
             data:
               message: LAUNDRY DONE!
-              mode: flash
-              color: red
+              mode: hold
+              color: green
               seconds: 14400
 ```
 
