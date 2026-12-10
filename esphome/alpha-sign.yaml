@@ -394,6 +394,32 @@ binary_sensor:
     id: sign_online
     device_class: connectivity
     entity_category: diagnostic
+  # The XIAO's BOOT button (GPIO9). A press dismisses a timed show_message, like clear_message
+  # (back to the Message box, or to blank if the Display is off), and fires the Button event so
+  # Home Assistant can react, e.g. by marking whatever the alert was about as done.
+  # GPIO9 is a strapping pin: held down while the board starts, it boots into flashing mode.
+  - platform: gpio
+    id: boot_button
+    internal: true
+    pin:
+      number: GPIO9
+      inverted: true
+      mode: { input: true, pullup: true }
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on: 20ms # debounce
+      - delayed_off: 20ms
+    on_press:
+      - script.stop: revert_message
+      - script.execute: restore_priority
+      - event.trigger: { id: button_event, event_type: press }
+
+event:
+  - platform: template
+    name: Button
+    id: button_event
+    icon: mdi:gesture-tap-button
+    event_types: [press]
 
 sensor:
   - platform: wifi_signal

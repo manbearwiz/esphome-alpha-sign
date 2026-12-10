@@ -47,6 +47,7 @@ For more signs, add one device per sign, each with its own `name`.
 | **Display** (switch) | Off blanks the sign; on brings the message back. The 220C has no standby mode, but the LEDs are most of its power draw. |
 | **Speaker** (switch) | Off by default. Needed for beeps. |
 | **Sign online** (binary sensor) | The ESP32 reads the sign's date every 60 s; off means no valid reply. |
+| **Button** (event) | Fires `press` when the XIAO's BOOT button is pressed. The press also [dismisses a timed message](#timed-messages-and-the-display-switch) on the sign. |
 | Send test message, Sync clock, Beep, Restart (buttons) | |
 | Wi-Fi signal, Uptime, Reset reason (diagnostics) | Uptime and Reset reason make brownouts visible when powered from the sign. |
 | External antenna (config switch) | Switches the XIAO to its U.FL antenna connector. |
@@ -109,47 +110,66 @@ Both use the sign's **priority file**, a built-in message slot that shows on top
 
 Only one timed message shows at a time: a new one replaces the last, and `clear_message` clears whichever is showing.
 
-The priority file is in the protocol manual for every Alpha sign, but it hasn't been tested on a 220C yet. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
+Pressing the XIAO's **BOOT** button does the same as `clear_message`, right on the device, so it works even when Home Assistant is down. It also fires the Button event, so an automation can mark whatever the alert was about as done (see the laundry example below). Don't hold BOOT while the board powers up or restarts: that starts it in flashing mode.
 
-Blank the sign at bedtime, here when both phones are on their chargers. Make one helper that's on while every phone is plugged in, so a new phone means editing the helper instead of every automation. Under Settings → Devices & services → Helpers → Template → Binary sensor, name it **Phones plugged in** and use the Home Assistant Companion app's `charger_type` sensors; `is_charging` can turn off while a phone is still plugged in, for example when it pauses charging at 80%:
+The priority file is in the protocol manual for every Alpha sign, and it works on the 220C. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
+
+Blank the sign at bedtime. Here bedtime starts when everyone who's home has their phone on its charger in the evening, and ends when one of them unplugs. Put that in one **Bedtime** helper so other automations can use it too, and a new phone means editing one line. Under Settings → Devices & services → Helpers → Template → Binary sensor, name it **Bedtime**, with this state template:
 
 ```jinja
-{%- set phones = ['sensor.phone_1_charger_type', 'sensor.phone_2_charger_type'] -%}
-{{ phones | map('states') | select('eq', 'none') | list | count == 0 }}
+{#- Bedtime starts once everyone who's home has their phone plugged in
+    between 8 PM and 4 AM, and lasts until one of them unplugs. -#}
+{%- set people = {
+  'person.person_1': 'sensor.phone_1_charger_type',
+  'person.person_2': 'sensor.phone_2_charger_type',
+} -%}
+{%- set ns = namespace(home=0, plugged=0) -%}
+{%- for person, charger in people.items() if is_state(person, 'home') -%}
+  {%- set ns.home = ns.home + 1 -%}
+  {%- if states(charger) != 'none' %}{% set ns.plugged = ns.plugged + 1 %}{% endif -%}
+{%- endfor -%}
+{%- set everyone_plugged_in = ns.home > 0 and ns.plugged == ns.home -%}
+{%- set evening = now().hour >= 20 or now().hour < 4 -%}
+{{ everyone_plugged_in and (evening or this.state == 'on') }}
 ```
 
-Under its advanced options, set the availability template to the same `phones` line followed by `{{ phones | map('states') | select('in', ['unknown', 'unavailable']) | list | count == 0 }}`, so a phone that drops off doesn't count as unplugged. Then turn the sign off five minutes after both are plugged in, or add the action to an existing bedtime automation:
+It uses the Home Assistant Companion app's `charger_type` sensors, because `is_charging` can turn off while a phone is still plugged in, for example when it pauses charging at 80%. Someone who's away doesn't hold up bedtime, and a phone charging during the day doesn't start it. Once bedtime starts, `this.state` keeps it on past 4 AM until someone unplugs.
+
+Then one automation turns the sign off five minutes into bedtime and back on when it ends. Add other things to turn off, like lamps, to the same action:
 
 ```yaml
-alias: Sign off at bedtime
+alias: Bedtime
+mode: queued
 triggers:
   - trigger: state
-    entity_id: binary_sensor.phones_plugged_in
+    entity_id: binary_sensor.bedtime
     to: "on"
     for: { minutes: 5 }
-actions:
-  - action: switch.turn_off
-    target:
-      entity_id: switch.alpha_sign_display
-```
-
-And back on when either phone comes off its charger:
-
-```yaml
-alias: Sign on when a phone is unplugged
-triggers:
+    id: start
   - trigger: state
-    entity_id: binary_sensor.phones_plugged_in
+    entity_id: binary_sensor.bedtime
     from: "on"
     to: "off"
-conditions:
-  - condition: state
-    entity_id: switch.alpha_sign_display
-    state: "off"
+    id: end
 actions:
-  - action: switch.turn_on
-    target:
-      entity_id: switch.alpha_sign_display
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.alpha_sign_display
+      - conditions:
+          - condition: trigger
+            id: end
+          - condition: state
+            entity_id: switch.alpha_sign_display
+            state: "off"
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id: switch.alpha_sign_display
 ```
 
 For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the Display off.
@@ -254,7 +274,7 @@ An alert driven by a toggle helper. Create one under Settings → Devices & serv
   target: { entity_id: input_boolean.laundry_done }
 ```
 
-Then this automation shows the alert while the helper is on. The 4-hour `seconds` is a failsafe in case the helper never turns off. The last two triggers show the alert again if the sign was blanked or restarted while it was up:
+Then this automation shows the alert while the helper is on. The 4-hour `seconds` is a failsafe in case the helper never turns off. The display and Sign online triggers show the alert again if the sign was blanked or restarted while it was up, and pressing the button on the XIAO turns the helper off:
 
 ```yaml
 alias: Sign laundry alert
@@ -273,6 +293,11 @@ triggers:
   - trigger: state
     entity_id: binary_sensor.alpha_sign_sign_online
     to: "on"
+  - trigger: state
+    entity_id: event.alpha_sign_button
+    not_from: [unavailable, unknown]
+    not_to: [unavailable, unknown]
+    id: button
 actions:
   - choose:
       - conditions:
@@ -280,6 +305,12 @@ actions:
             id: clear
         sequence:
           - action: esphome.alpha_sign_clear_message
+      - conditions:
+          - condition: trigger
+            id: button
+        sequence:
+          - action: input_boolean.turn_off
+            target: { entity_id: input_boolean.laundry_done }
       - conditions:
           - condition: state
             entity_id: input_boolean.laundry_done
