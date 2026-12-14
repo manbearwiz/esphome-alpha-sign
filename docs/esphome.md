@@ -105,9 +105,9 @@ For example `{red}HOT {green}DOGS`, `{amber}OPEN{flash}!{/flash}` or `{green}OPE
 
 The firmware stores these pictures in the sign when it starts, and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
 
-![The icons: sun, moon, partly, cloud, rain, pouring, snow, sleet, storm, fog, wind and alert](icons.svg)
+![The icons: sun, moon, partly, cloud, rain, pouring, snow, sleet, storm, fog, wind, alert, and arrows in 8 directions](icons.svg)
 
-Home Assistant's weather conditions work as names too (`sunny`, `clear-night`, `partlycloudy`, `cloudy`, `rainy`, `snowy`, `snowy-rainy`, `hail`, `lightning`, `lightning-rainy`, `windy`, `windy-variant` and `exceptional`), so a template can write `{icon:{{ states('weather.forecast_home') }}}`. An unknown name shows as typed. The pictures live in `src/alpha_sign/codes.py`; [tools/icon_sheet.py](../tools/icon_sheet.py) redraws this sheet after a change.
+The arrows are `arrow-up`, `arrow-up-right`, `arrow-right` and so on around to `arrow-up-left`. Home Assistant's weather conditions work as names too (`sunny`, `clear-night`, `partlycloudy`, `cloudy`, `rainy`, `snowy`, `snowy-rainy`, `hail`, `lightning`, `lightning-rainy`, `windy`, `windy-variant` and `exceptional`), so a template can write `{icon:{{ states('weather.forecast_home') }}}`. An unknown name shows as typed. The pictures live in `src/alpha_sign/codes.py`; [tools/icon_sheet.py](../tools/icon_sheet.py) redraws this sheet after a change.
 
 This works on the 220C, in the middle of a line of text.
 
@@ -189,7 +189,7 @@ For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the D
 
 A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
 
-This dashboard shows the weather (a [weather icon](#icons) and `28F`), the wind (`WIND 12-20 MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
+This dashboard shows the weather on one page (a [weather icon](#icons), `28F`, then a wind icon, an arrow for where the wind is blowing, and `12-20MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
 
 ```yaml
 alias: Sign dashboard
@@ -209,16 +209,25 @@ triggers:
 variables:
   w: weather.forecast_home
   p: media_player.kitchen_speaker
+  facing: 270 # the compass direction you face when you read the sign (270 = west)
   # The temperature; the condition's icon is in the Message, since Values can't hold tags.
   weather_text: >-
     {%- if has_value(w) -%}
     {{ state_attr(w, 'temperature') | round(0) | int }}{{ (state_attr(w, 'temperature_unit') or 'F') | replace('°', '') }}
     {%- else -%}NO WEATHER{%- endif -%}
+  # An arrow pointing where the wind is blowing, as you see it facing `facing`: the bearing is
+  # where it comes from, so +180.
+  wind_arrow: >-
+    {%- set b = state_attr(w, 'wind_bearing') -%}
+    {%- if b is number -%}
+    {%- set arrows = ['up', 'up-right', 'right', 'down-right', 'down', 'down-left', 'left', 'up-left'] -%}
+    {icon:arrow-{{ arrows[((b + 180 - facing) % 360 / 45) | round(0) | int % 8] }}}
+    {%- endif -%}
   wind_text: >-
     {%- set s = state_attr(w, 'wind_speed') -%}
     {%- set g = state_attr(w, 'wind_gust_speed') -%}
     {%- if s is number -%}
-    WIND {{ s | round(0) | int }}{% if g is number and g > s %}-{{ g | round(0) | int }}{% endif %} {{ (state_attr(w, 'wind_speed_unit') or '') | upper | replace(' ', '') }}
+    {{ s | round(0) | int }}{% if g is number and g > s %}-{{ g | round(0) | int }}{% endif %}{{ (state_attr(w, 'wind_speed_unit') or '') | upper | replace(' ', '') }}
     {%- endif -%}
   # "Title - Artist" while the speaker plays, with version suffixes (" - 2005", " - Remastered")
   # dropped, curly quotes and dashes straightened, and accents removed (é to e).
@@ -235,7 +244,7 @@ variables:
   message: >-
     {%- set days = (now().replace(month=12, day=25).date() - now().date()).days -%}
     {speed1}{amber}{% if has_value(w) %}{icon:{{ states(w) }}} {% endif %}{value1}
-    {%- if wind_text %}|{speed1}{amber}{value2}{% endif -%}
+    {%- if wind_text %} {icon:wind}{{ wind_arrow }}{value2}{% endif -%}
     {%- if song_text %}{mode:scroll}{speed3}{orange}{value3}{% endif -%}
     {%- if now().month == 12 and days > 1 %}{mode:snow}{speed1}{green}{{ days }} DAYS TO XMAS
     {%- elif days == 1 %}{mode:snow}{speed1}{green}1 DAY TO XMAS
@@ -264,7 +273,7 @@ actions:
         data: { value: "{{ message }}" }
 ```
 
-The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, the countdown snows in with `{mode:snow}`, and the weather icon only rewrites the Message when the condition changes. While the kitchen speaker plays, the song scrolls by between the wind and the countdown; a new song updates Value 3 in place, and only starting or stopping the music rewrites the Message.
+The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, the countdown snows in with `{mode:snow}`, and the icons only rewrite the Message when the condition or the wind's direction (to the nearest 45°) changes. While the kitchen speaker plays, the song scrolls by between the weather and the countdown; a new song updates Value 3 in place, and only starting or stopping the music rewrites the Message.
 
 An alert driven by a toggle helper. Create one under Settings → Devices & services → Helpers → Toggle, named **Laundry done** (`input_boolean.laundry_done`), and have your washer automations set it:
 

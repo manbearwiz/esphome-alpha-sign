@@ -53,6 +53,15 @@ ICONS = {
     "fog": [".........", "AAAAAA...", ".........", "..AAAAAAA", ".........", "AAAAAAA..", "........."],
     "wind": ["......AA.", "AAAAAA..A", "........A", "AAAAAAAA.", ".........", "AAAAA.A..", ".....AA.."],
     "alert": ["...R...", "..RRR..", "..R.R..", ".RR.RR.", ".RRRRR.", "RRR.RRR", "RRRRRRR"],
+    # Arrows, e.g. for wind direction
+    "arrow-up": ["...A...", "..AAA..", ".A.A.A.", "A..A..A", "...A...", "...A...", "...A..."],
+    "arrow-up-right": ["...AAAA", ".....AA", "....A.A", "...A..A", "..A....", ".A.....", "A......"],
+    "arrow-right": ["...A...", "....A..", ".....A.", "AAAAAAA", ".....A.", "....A..", "...A..."],
+    "arrow-down-right": ["A......", ".A.....", "..A....", "...A..A", "....A.A", ".....AA", "...AAAA"],
+    "arrow-down": ["...A...", "...A...", "...A...", "A..A..A", ".A.A.A.", "..AAA..", "...A..."],
+    "arrow-down-left": ["......A", ".....A.", "....A..", "A..A...", "A.A....", "AA.....", "AAAA..."],
+    "arrow-left": ["...A...", "..A....", ".A.....", "AAAAAAA", ".A.....", "..A....", "...A..."],
+    "arrow-up-left": ["AAAA...", "AA.....", "A.A....", "A..A...", "....A..", ".....A.", "......A"],
 }
 
 # Home Assistant's weather conditions, so a template can write "{icon:" ~ states('weather.home') ~ "}".
@@ -65,7 +74,7 @@ ICON_ALIASES = {
 
 # The sign's file label for each icon, in ICONS order. (A is the message, 0 the priority file,
 # 1 to 3 the values.)
-ICON_LABELS = "BCDEFGHIJKLMNOPQ"
+ICON_LABELS = "BCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 
 def icon_files():
