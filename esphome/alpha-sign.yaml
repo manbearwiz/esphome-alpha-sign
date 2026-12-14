@@ -219,6 +219,12 @@ script:
       - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::memory_config(); }
       - script.wait: send_cmd
       - delay: 1s # the sign needs a moment after a new file table
+      # The {icon:NAME} pictures, one at a time (the sign goes blank while each is written).
+      - repeat:
+          count: !lambda return alpha_sign::ICON_COUNT;
+          then:
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(iteration); }
+            - script.wait: send_cmd
       - script.execute: resend_message
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', id(value_1).state);" }
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', id(value_2).state);" }

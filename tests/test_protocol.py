@@ -75,6 +75,8 @@ def test_parse_reply_ignores_noise_and_finds_every_frame():
     ("IT IS {time}", b"IT IS \x13"),
     ("HI{mode:snow}BRR", b"HI\x1b n2BRR"),  # a new section in another mode
     ("{mode:hold}X", b"\x1b bX"),
+    ("{icon:sun}28F", b"\x14B28F"),  # the first icon is file B
+    ("{icon:sunny}", b"\x14B"),  # Home Assistant's weather names work too
     ("{nope} {red", b"{nope} {red"),  # unknown or unclosed tags stay as text
 ])
 def test_printable_markup(text, expected):
@@ -89,6 +91,18 @@ def test_priority_file():
 def test_write_dots_pauses_after_size_bytes():
     cmd = p.write_dots("R", ["12", "21"])
     assert cmd == b"IR0202" + p.PAUSE + b"12\r21\r"
+
+
+def test_icons_fit_the_sign():
+    from alpha_sign import codes
+    files = codes.icon_files()
+    assert len(files) == len(codes.ICONS) <= len(codes.ICON_LABELS)
+    assert not set(files) & {"A", "0", "1", "2", "3"}  # labels the firmware already uses
+    for label, rows in files.items():
+        assert len(rows) == 7, label  # the 220C is 7 pixels tall
+        assert len({len(r) for r in rows}) == 1, label
+        assert set("".join(rows)) <= set("0123"), label
+    assert set(codes.ICON_ALIASES.values()) <= set(codes.ICONS)
 
 
 def test_speed_range():

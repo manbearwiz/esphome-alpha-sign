@@ -77,6 +77,7 @@ Issues and reports from other sign models are welcome.
 | [hardware/](hardware/) | KiCad project for a custom PCB, with ready-to-order JLCPCB files |
 | [tests/](tests/) | `pytest` tests (protocol bytes, and that the ESPHome side matches the library) |
 | [tools/perfboard_layout.py](tools/perfboard_layout.py) | Draws the perfboard layout (needs `matplotlib`) |
+| [tools/icon_sheet.py](tools/icon_sheet.py) | Draws the `{icon:NAME}` pictures into `docs/icons.svg` |
 
 ## License
 

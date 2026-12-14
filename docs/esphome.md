@@ -96,9 +96,20 @@ Tags inside the text change color or style partway through a message, in the Mes
 | `{mode:snow}`, `{mode:starburst}`, … (any mode name) | Starts a new section shown with that mode, like a page break with its own effect |
 | `{time}` | The sign's clock |
 | `{value1}`, `{value2}`, `{value3}` | The Value 1 to 3 entities |
+| `{icon:sun}`, `{icon:rain}`, … | A small picture; see [Icons](#icons) |
 | `{nohold}` | No pause after the mode's effect |
 
 For example `{red}HOT {green}DOGS`, `{amber}OPEN{flash}!{/flash}` or `{green}OPEN{mode:snow}{red}BRR`. Unknown tags show as typed. The Mode select sets the mode of the first section; after the last, the sign starts over from the first.
+
+#### Icons
+
+The firmware stores these pictures in the sign when it starts, and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
+
+![The icons: sun, moon, partly, cloud, rain, pouring, snow, sleet, storm, fog, wind and alert](icons.svg)
+
+Home Assistant's weather conditions work as names too (`sunny`, `clear-night`, `partlycloudy`, `cloudy`, `rainy`, `snowy`, `snowy-rainy`, `hail`, `lightning`, `lightning-rainy`, `windy`, `windy-variant` and `exceptional`), so a template can write `{icon:{{ states('weather.forecast_home') }}}`. An unknown name shows as typed. The pictures live in `src/alpha_sign/codes.py`; [tools/icon_sheet.py](../tools/icon_sheet.py) redraws this sheet after a change.
+
+Showing a picture partway through a line is in the protocol manual, but it hasn't been checked on a 220C yet.
 
 ### Timed messages and the Display switch
 

@@ -4,10 +4,12 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 #include "esphome/components/uart/uart.h"
-#include "esphome/core/defines.h"  // ALPHA_SIGN_MODES and ALPHA_SIGN_COLORS (generated)
+#include "esphome/core/defines.h"  // ALPHA_SIGN_MODES, _COLORS, _MARKUP and _ICONS (generated)
+#include "esphome/core/hal.h"      // delay()
 
 namespace alpha_sign {
 
@@ -24,6 +26,9 @@ struct Code {
 static const Code MODES[] = ALPHA_SIGN_MODES;
 static const Code COLORS[] = ALPHA_SIGN_COLORS;
 static const Code MARKUP[] = ALPHA_SIGN_MARKUP;
+// Icons for {icon:NAME}: {file label, pixel rows each ending in '\r'}, from codes.icon_files().
+static const Code ICONS[] = ALPHA_SIGN_ICONS;
+static const size_t ICON_COUNT = sizeof(ICONS) / sizeof(ICONS[0]);
 
 template<size_t N> const char *lookup(const Code (&table)[N], const std::string &name, const char *fallback) {
   for (const auto &c : table)
@@ -104,8 +109,18 @@ inline std::string clear_priority() { return std::string("A") + PRIORITY; }
 static const char VALUE_LABELS[] = "123";
 static const size_t VALUE_SIZE = 125;  // the most a STRING file can hold
 
-// The sign's file table: TEXT file A (256 bytes, always shown) and the value STRING files
-// (locked, VALUE_SIZE bytes). This erases every file, so everything has to be written again.
+// An icon's size: rows = its CRs, columns = the length of its first row.
+inline size_t icon_rows(const char *pixels) {
+  size_t n = 0;
+  for (const char *c = pixels; *c; c++)
+    n += *c == '\r';
+  return n;
+}
+inline size_t icon_cols(const char *pixels) { return strchr(pixels, '\r') - pixels; }
+
+// The sign's file table: TEXT file A (256 bytes, always shown), the value STRING files (locked,
+// VALUE_SIZE bytes) and a 3-color SMALL DOTS PICTURE file per icon. This erases every file, so
+// everything has to be written again.
 inline std::string memory_config() {
   char entry[11];  // "BL" + size in 4 hex digits + "0000"
   snprintf(entry, sizeof(entry), "BL%04X0000", static_cast<unsigned>(VALUE_SIZE));
@@ -114,7 +129,28 @@ inline std::string memory_config() {
     cmd += *label;
     cmd += entry;
   }
+  for (const auto &icon : ICONS) {
+    char dots[24];  // "DU" + rows and columns in 2 hex digits each + "2000" (3 colors)
+    snprintf(dots, sizeof(dots), "DU%02X%02X2000", static_cast<unsigned>(icon_rows(icon.code)),
+             static_cast<unsigned>(icon_cols(icon.code)));
+    cmd += icon.name;
+    cmd += dots;
+  }
   return cmd;
+}
+
+// Not sent: send() waits 100 ms here. The manual asks for that gap between a picture's size
+// and its pixel rows. 0xFF never appears in a real command, which is 7-bit ASCII.
+static const char PAUSE = '\xFF';
+
+// Write icon number i (0 to ICON_COUNT - 1) to its SMALL DOTS PICTURE file. The sign goes blank
+// until it's written, so this is for setup.
+inline std::string write_icon(size_t i) {
+  const Code &icon = ICONS[i];
+  char size[16];  // rows and columns, 2 hex digits each
+  snprintf(size, sizeof(size), "%02X%02X", static_cast<unsigned>(icon_rows(icon.code)),
+           static_cast<unsigned>(icon_cols(icon.code)));
+  return std::string("I") + icon.name + size + PAUSE + icon.code;
 }
 
 // A STRING holds plain characters only: no tags or page breaks. Anything outside printable
@@ -154,6 +190,7 @@ inline std::string read_date() { return "F;"; }
 static const char *const POWER_ON_DATE = "010198";
 
 // --- transport -------------------------------------------------------------------
+// A PAUSE in cmd isn't sent: the packet stops there for 100 ms (it blocks, so only icons use it).
 inline void send(esphome::uart::UARTComponent *uart, const std::string &cmd) {
   std::string p(5, NUL);  // the sign detects the baud rate from leading NULs
   p += SOH;
@@ -161,7 +198,14 @@ inline void send(esphome::uart::UARTComponent *uart, const std::string &cmd) {
   p += STX;
   p += cmd;
   p += EOT;
-  uart->write_array(reinterpret_cast<const uint8_t *>(p.data()), p.size());
+  size_t start = 0;
+  for (size_t pause = p.find(PAUSE); pause != std::string::npos; pause = p.find(PAUSE, start)) {
+    uart->write_array(reinterpret_cast<const uint8_t *>(p.data()) + start, pause - start);
+    uart->flush();
+    esphome::delay(100);
+    start = pause + 1;
+  }
+  uart->write_array(reinterpret_cast<const uint8_t *>(p.data()) + start, p.size() - start);
   uart->flush();
 }
 
