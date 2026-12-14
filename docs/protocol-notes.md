@@ -73,6 +73,8 @@ A STRING file holds a short value (a temperature, a count). A text message embed
 
 Full 7×120, three-color pictures work. Write one with `I`, read it back with `J`, and show it from a text message with `14H <label>`. Pixel values: 0 off, 1 red, 2 green, 3 amber. `alpha-pixels` uses this for a dead-pixel test.
 
+Small pictures work inline too: `14H <label>` partway through a line shows the picture there, between the text around it. The `{icon:NAME}` tags use this for 7-pixel-tall weather icons, which the ESPHome firmware writes to the sign at startup.
+
 The manual asks for **at least 100 ms between the picture's size bytes and its pixel rows**. `write_dots()` marks that spot and `Sign.send()` waits there. Early versions didn't, which may be why pictures sometimes needed a second try.
 
 ## Speaker
