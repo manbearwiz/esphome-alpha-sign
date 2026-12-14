@@ -2,6 +2,7 @@
 // Packets: NUL x5, SOH, "Z00" (all sign types, address 00), STX, command, EOT.
 #pragma once
 
+#include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -215,6 +216,36 @@ inline std::string drain(esphome::uart::UARTComponent *uart) {
   uint8_t b;
   while (uart->available() && uart->read_byte(&b))
     out += static_cast<char>(b);
+  return out;
+}
+
+// For the send_command debugging action: "\xHH" in text becomes that byte ("\x1B" is ESC,
+// "\xFF" a PAUSE); escape() does the reverse, for showing a reply.
+inline std::string unescape(const std::string &text) {
+  std::string out;
+  for (size_t i = 0; i < text.size(); i++) {
+    if (text[i] == '\\' && i + 3 < text.size() && text[i + 1] == 'x' && isxdigit(text[i + 2]) &&
+        isxdigit(text[i + 3])) {
+      out += static_cast<char>(strtoul(text.substr(i + 2, 2).c_str(), nullptr, 16));
+      i += 3;
+    } else {
+      out += text[i];
+    }
+  }
+  return out;
+}
+
+inline std::string escape(const std::string &data) {
+  std::string out;
+  for (unsigned char ch : data) {
+    if (ch >= 0x20 && ch <= 0x7E && ch != '\\') {
+      out += static_cast<char>(ch);
+    } else {
+      char hex[5];
+      snprintf(hex, sizeof(hex), "\\x%02X", ch);
+      out += hex;
+    }
+  }
   return out;
 }
 

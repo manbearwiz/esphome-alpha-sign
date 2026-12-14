@@ -108,6 +108,13 @@ api: # the device's YAML adds the encryption key
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
+    # For debugging: send a raw protocol command (what goes between STX and EOT, with \xHH for
+    # other bytes and \xFF for a 100 ms pause), e.g. "F$" or "JB". A reply shows in Sign reply.
+    - action: send_command
+      variables:
+        command: string
+      then:
+        - script.execute: { id: raw_command, cmd: !lambda return alpha_sign::unescape(command.str()); }
 
 ota:
   - platform: esphome
@@ -258,6 +265,25 @@ script:
           } else {
             ESP_LOGD("alpha", "Sign date reply: %s", data.c_str());
           }
+
+  # The send_command action: send, then show whatever the sign answers.
+  - id: raw_command
+    mode: queued
+    parameters:
+      cmd: string
+    then:
+      - script.wait: poll_sign
+      - script.wait: send_cmd
+      - lambda: |-
+          alpha_sign::drain(id(sign_uart));
+          alpha_sign::send(id(sign_uart), cmd);
+      - delay: 3s
+      - lambda: |-
+          std::string raw = alpha_sign::drain(id(sign_uart)), data;
+          if (alpha_sign::parse_reply(raw, data))
+            id(sign_reply).publish_state(alpha_sign::escape(data).substr(0, 250));
+          else
+            id(sign_reply).publish_state("no reply (" + std::to_string(raw.size()) + " bytes)");
 
   # Ask the sign which files it has and how much memory is free (the Read sign memory button).
   - id: read_memory
@@ -499,4 +525,9 @@ text_sensor:
   - platform: template
     name: Sign memory
     id: sign_memory
+    entity_category: diagnostic
+  # The sign's answer to the last send_command.
+  - platform: template
+    name: Sign reply
+    id: sign_reply
     entity_category: diagnostic
