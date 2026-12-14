@@ -153,6 +153,15 @@ globals:
     type: std::string
     restore_value: false
     initial_value: '"auto"'
+  # Which icon setup_sign is writing, and how many times it has tried.
+  - id: icon_index
+    type: int
+    restore_value: false
+    initial_value: "0"
+  - id: icon_tries
+    type: int
+    restore_value: false
+    initial_value: "0"
 
 script:
   # Every write goes through here, one at a time, with a gap so the sign can keep up.
@@ -227,12 +236,34 @@ script:
       - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::memory_config(); }
       - script.wait: send_cmd
       - delay: 1s # the sign needs a moment after a new file table
-      # The {icon:NAME} pictures, one at a time (the sign goes blank while each is written).
-      - repeat:
-          count: !lambda return alpha_sign::ICON_COUNT;
+      # The {icon:NAME} pictures, one at a time (the sign goes blank while each is written). Right
+      # after a new file table the sign drops some writes, so read each one back and write it
+      # again until it sticks (up to 5 tries, waiting longer each time).
+      - lambda: |-
+          id(icon_index) = 0;
+          id(icon_tries) = 0;
+      - while:
+          condition:
+            lambda: return id(icon_index) < (int) alpha_sign::ICON_COUNT;
           then:
-            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(iteration); }
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(id(icon_index)); }
             - script.wait: send_cmd
+            - delay: !lambda return 1000 * id(icon_tries);
+            - lambda: |-
+                alpha_sign::drain(id(sign_uart));
+                alpha_sign::send(id(sign_uart), alpha_sign::read_icon(id(icon_index)));
+            - delay: 700ms
+            - lambda: |-
+                std::string data;
+                bool ok = alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data) &&
+                          alpha_sign::icon_stuck(id(icon_index), data);
+                if (ok || ++id(icon_tries) >= 5) {
+                  if (!ok) ESP_LOGW("alpha", "Icon %d didn't stick after 5 tries", id(icon_index));
+                  id(icon_index)++;
+                  id(icon_tries) = 0;
+                } else {
+                  ESP_LOGD("alpha", "Icon %d didn't stick; writing it again", id(icon_index));
+                }
       - script.execute: resend_message
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', id(value_1).state);" }
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', id(value_2).state);" }
@@ -329,7 +360,12 @@ script:
 interval:
   - interval: 60s
     then:
-      - script.execute: poll_sign
+      - if: # setup_sign reads replies too
+          condition:
+            not:
+              script.is_running: setup_sign
+          then:
+            - script.execute: poll_sign
 
 text:
   - platform: template

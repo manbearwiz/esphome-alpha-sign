@@ -103,7 +103,7 @@ For example `{red}HOT {green}DOGS`, `{amber}OPEN{flash}!{/flash}` or `{green}OPE
 
 #### Icons
 
-The firmware stores these pictures in the sign when it starts, and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
+The firmware stores these pictures in the sign when it starts (reading each one back, which takes about half a minute), and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
 
 ![The icons: sun, moon, partly, cloud, rain, pouring, snow, sleet, storm, fog, wind, alert, and arrows in 8 directions](icons.svg)
 
@@ -189,7 +189,7 @@ For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the D
 
 A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
 
-This dashboard shows the weather on one page (a [weather icon](#icons), `28F`, then a wind icon, an arrow for where the wind is blowing, and `12-20MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
+This dashboard shows the weather on one page (a [weather icon](#icons), `28F`, then an arrow for where the wind is blowing and `12-20MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
 
 ```yaml
 alias: Sign dashboard
@@ -244,7 +244,7 @@ variables:
   message: >-
     {%- set days = (now().replace(month=12, day=25).date() - now().date()).days -%}
     {speed1}{amber}{% if has_value(w) %}{icon:{{ states(w) }}} {% endif %}{value1}
-    {%- if wind_text %} {icon:wind}{{ wind_arrow }}{value2}{% endif -%}
+    {%- if wind_text %} {{ wind_arrow }}{value2}{% endif -%}
     {%- if song_text %}{mode:scroll}{speed3}{orange}{value3}{% endif -%}
     {%- if now().month == 12 and days > 1 %}{mode:snow}{speed1}{green}{{ days }} DAYS TO XMAS
     {%- elif days == 1 %}{mode:snow}{speed1}{green}1 DAY TO XMAS

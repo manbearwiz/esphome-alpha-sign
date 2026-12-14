@@ -154,6 +154,15 @@ inline std::string write_icon(size_t i) {
   return std::string("I") + icon.name + size + PAUSE + icon.code;
 }
 
+// Read icon number i back, to check it stuck: right after a new file table the sign drops some
+// picture writes (on a 220C, everything after the 8th when they came 0.3 s apart).
+inline std::string read_icon(size_t i) { return std::string("J") + ICONS[i].name; }
+
+// Whether `data` (a parsed reply to read_icon(i)) holds the picture, not an empty file.
+inline bool icon_stuck(size_t i, const std::string &data) {
+  return data.size() > 6 && data[0] == 'I' && data.compare(1, 1, ICONS[i].name) == 0;
+}
+
 // A STRING holds plain characters only: no tags or page breaks. Anything outside printable
 // ASCII becomes '?'.
 inline std::string write_string(char label, const std::string &text) {

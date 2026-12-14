@@ -75,6 +75,8 @@ Full 7×120, three-color pictures work. Write one with `I`, read it back with `J
 
 Small pictures work inline too: `14H <label>` partway through a line shows the picture there, between the text around it. The `{icon:NAME}` tags use this for 7-pixel-tall weather icons, which the ESPHome firmware writes to the sign at startup.
 
+Right after a new memory configuration, the 220C drops some picture writes without saying so: with 20 pictures sent 0.3 s apart, only the first 8 stuck, while the same writes 3.5 s apart all did, and so did a burst with no new memory configuration before it. Reading a picture back (`J` + label) answers `I` + label alone for an empty file, so the firmware reads each one back and writes it again until it sticks.
+
 The manual asks for **at least 100 ms between the picture's size bytes and its pixel rows**. `write_dots()` marks that spot and `Sign.send()` waits there. Early versions didn't, which may be why pictures sometimes needed a second try.
 
 ## Speaker
