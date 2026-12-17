@@ -103,7 +103,7 @@ For example `{red}HOT {green}DOGS`, `{amber}OPEN{flash}!{/flash}` or `{green}OPE
 
 #### Icons
 
-The firmware stores these pictures in the sign when it starts (reading each one back, which takes about half a minute), and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
+The firmware stores these pictures in the sign when it starts (about half a minute, one at a time), and `{icon:NAME}` shows one in the middle of a line, like `{icon:sun}28F`. They're 7 pixels tall, the height of the 220C.
 
 ![The icons: sun, moon, partly, cloud, rain, pouring, snow, sleet, storm, fog, wind, alert, and arrows in 8 directions](icons.svg)
 

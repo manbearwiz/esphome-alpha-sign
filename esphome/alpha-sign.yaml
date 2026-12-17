@@ -108,13 +108,6 @@ api: # the device's YAML adds the encryption key
     - action: beep
       then:
         - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
-    # For debugging: send a raw protocol command (what goes between STX and EOT, with \xHH for
-    # other bytes and \xFF for a 100 ms pause), e.g. "F$" or "JB". A reply shows in Sign reply.
-    - action: send_command
-      variables:
-        command: string
-      then:
-        - script.execute: { id: raw_command, cmd: !lambda return alpha_sign::unescape(command.str()); }
 
 ota:
   - platform: esphome
@@ -127,7 +120,6 @@ uart:
   tx_pin: GPIO16 # XIAO D6
   rx_pin: GPIO17 # XIAO D7
   baud_rate: 9600
-  rx_buffer_size: 1024 # the memory table reply can be longer than the default 256
   data_bits: 8
   parity: NONE
   stop_bits: 1
@@ -153,15 +145,6 @@ globals:
     type: std::string
     restore_value: false
     initial_value: '"auto"'
-  # Which icon setup_sign is writing, and how many times it has tried.
-  - id: icon_index
-    type: int
-    restore_value: false
-    initial_value: "0"
-  - id: icon_tries
-    type: int
-    restore_value: false
-    initial_value: "0"
 
 script:
   # Every write goes through here, one at a time, with a gap so the sign can keep up.
@@ -237,33 +220,14 @@ script:
       - script.wait: send_cmd
       - delay: 1s # the sign needs a moment after a new file table
       # The {icon:NAME} pictures, one at a time (the sign goes blank while each is written). Right
-      # after a new file table the sign drops some writes, so read each one back and write it
-      # again until it sticks (up to 5 tries, waiting longer each time).
-      - lambda: |-
-          id(icon_index) = 0;
-          id(icon_tries) = 0;
-      - while:
-          condition:
-            lambda: return id(icon_index) < (int) alpha_sign::ICON_COUNT;
+      # after a new file table the sign drops pictures that come too quickly: 0.3 s apart, only
+      # the first 8 of 20 stuck.
+      - repeat:
+          count: !lambda return alpha_sign::ICON_COUNT;
           then:
-            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(id(icon_index)); }
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(iteration); }
             - script.wait: send_cmd
-            - delay: !lambda return 1000 * id(icon_tries);
-            - lambda: |-
-                alpha_sign::drain(id(sign_uart));
-                alpha_sign::send(id(sign_uart), alpha_sign::read_icon(id(icon_index)));
-            - delay: 700ms
-            - lambda: |-
-                std::string data;
-                bool ok = alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data) &&
-                          alpha_sign::icon_stuck(id(icon_index), data);
-                if (ok || ++id(icon_tries) >= 5) {
-                  if (!ok) ESP_LOGW("alpha", "Icon %d didn't stick after 5 tries", id(icon_index));
-                  id(icon_index)++;
-                  id(icon_tries) = 0;
-                } else {
-                  ESP_LOGD("alpha", "Icon %d didn't stick; writing it again", id(icon_index));
-                }
+            - delay: 1s
       - script.execute: resend_message
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', id(value_1).state);" }
       - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', id(value_2).state);" }
@@ -297,75 +261,10 @@ script:
             ESP_LOGD("alpha", "Sign date reply: %s", data.c_str());
           }
 
-  # The send_command action: send, then show whatever the sign answers.
-  - id: raw_command
-    mode: queued
-    parameters:
-      cmd: string
-    then:
-      - script.wait: poll_sign
-      - script.wait: send_cmd
-      - lambda: |-
-          alpha_sign::drain(id(sign_uart));
-          alpha_sign::send(id(sign_uart), cmd);
-      - delay: 3s
-      - lambda: |-
-          std::string raw = alpha_sign::drain(id(sign_uart)), data;
-          if (alpha_sign::parse_reply(raw, data))
-            id(sign_reply).publish_state(alpha_sign::escape(data).substr(0, 250));
-          else
-            id(sign_reply).publish_state("no reply (" + std::to_string(raw.size()) + " bytes)");
-
-  # Ask the sign which files it has and how much memory is free (the Read sign memory button).
-  - id: read_memory
-    mode: single
-    then:
-      - script.wait: poll_sign
-      - script.wait: send_cmd
-      - lambda: |-
-          alpha_sign::drain(id(sign_uart));
-          alpha_sign::send(id(sign_uart), "F$");
-      - delay: 3s
-      - lambda: |-
-          std::string data;
-          if (!alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data) || data.compare(0, 2, "E$") != 0) {
-            id(sign_files).publish_state("no reply");
-          } else {
-            // Entries of 11 characters: label, type (A text, B string, D picture), lock, size, padding.
-            std::string text, strings, pictures;
-            for (size_t i = 2; i + 11 <= data.size(); i += 11)
-              (data[i + 1] == 'A' ? text : data[i + 1] == 'B' ? strings : pictures) += data[i];
-            id(sign_files).publish_state("text " + text + ", strings " + strings + ", pictures " + pictures +
-                                         " (" + std::to_string(pictures.size()) + ")");
-          }
-          alpha_sign::send(id(sign_uart), "F#");
-      - delay: 2s
-      - lambda: |-
-          std::string data;
-          if (!alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data) || data.compare(0, 2, "E#") != 0) {
-            id(sign_memory).publish_state("no reply");
-          } else {
-            // "E#" + total size, ",", free bytes (both hex)
-            std::string pool = data.substr(2);
-            auto comma = pool.find(',');
-            if (comma == std::string::npos) {
-              id(sign_memory).publish_state(pool);
-            } else {
-              unsigned total = strtoul(pool.substr(0, comma).c_str(), nullptr, 16);
-              unsigned free_bytes = strtoul(pool.substr(comma + 1).c_str(), nullptr, 16);
-              id(sign_memory).publish_state(std::to_string(free_bytes) + " of " + std::to_string(total) + " bytes free");
-            }
-          }
-
 interval:
   - interval: 60s
     then:
-      - if: # setup_sign reads replies too
-          condition:
-            not:
-              script.is_running: setup_sign
-          then:
-            - script.execute: poll_sign
+      - script.execute: poll_sign
 
 text:
   - platform: template
@@ -497,11 +396,6 @@ button:
       - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
   - platform: restart
     name: Restart
-  - platform: template
-    name: Read sign memory
-    entity_category: diagnostic
-    on_press:
-      - script.execute: read_memory
 
 binary_sensor:
   - platform: template
@@ -553,17 +447,3 @@ text_sensor:
   - platform: debug
     reset_reason:
       name: Reset reason
-  # Filled in by the Read sign memory button.
-  - platform: template
-    name: Sign files
-    id: sign_files
-    entity_category: diagnostic
-  - platform: template
-    name: Sign memory
-    id: sign_memory
-    entity_category: diagnostic
-  # The sign's answer to the last send_command.
-  - platform: template
-    name: Sign reply
-    id: sign_reply
-    entity_category: diagnostic
