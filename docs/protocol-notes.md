@@ -92,6 +92,7 @@ The manual asks for **at least 100 ms between the picture's size bytes and its p
 
 ## Quirks worth knowing
 
+- **A write sent while the sign is answering a read is dropped,** with no error. On a 220C, writes sent within 50 ms of a read request were lost 3 times in 3, one sent 400 ms after it stuck, and the same writes with no read before them all stuck. The ESPHome firmware holds its writes until its once-a-minute read has been answered.
 - **The first packet after opening a port can get lost** with some USB adapters (seen with a PL2303). Send a few extra NULs first, or verify important writes by reading them back. `alpha-pixels` reads back every write.
 - **DTR:** many USB adapters raise DTR when the port opens, which reportedly resets some signs. `open_port()` keeps DTR low.
 - **The RJ12 jack's pin 6 carries +5 V** (fused, 200 mA). Don't let it touch anything on a PC adapter. It can power an ESP32 controller; see [esphome.md](esphome.md#power-from-the-sign).

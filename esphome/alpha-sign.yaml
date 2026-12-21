@@ -145,6 +145,12 @@ globals:
     type: std::string
     restore_value: false
     initial_value: '"auto"'
+  # True while poll_sign waits for the sign's answer. The sign drops a write that arrives while
+  # it's answering, so send_cmd holds writes until then.
+  - id: reading
+    type: bool
+    restore_value: false
+    initial_value: "false"
 
 script:
   # Every write goes through here, one at a time, with a gap so the sign can keep up.
@@ -154,6 +160,8 @@ script:
     parameters:
       cmd: string
     then:
+      - wait_until:
+          lambda: return !id(reading);
       - lambda: alpha_sign::send(id(sign_uart), cmd);
       - delay: 300ms
 
@@ -245,10 +253,12 @@ script:
     then:
       - script.wait: send_cmd
       - lambda: |-
+          id(reading) = true;
           alpha_sign::drain(id(sign_uart));
           alpha_sign::send(id(sign_uart), alpha_sign::read_date());
       - delay: 1500ms
       - lambda: |-
+          id(reading) = false;
           std::string data;
           bool ok = alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data);
           id(sign_online).publish_state(ok);
