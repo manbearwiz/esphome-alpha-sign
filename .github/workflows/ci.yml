@@ -46,12 +46,14 @@ jobs:
       - run: pip install esphome
       # Build example-device.yaml as a user would, but with this checkout's package and
       # component instead of the copies on GitHub's master branch, and throwaway secrets.
+      # device.yaml is the plain build; device-debug.yaml adds debug.yaml.
       - name: Make a local test device
         run: |
           mkdir ci
           sed "s#- source: github://manbearwiz/esphome-alpha-sign@master#- source: { type: local, path: $GITHUB_WORKSPACE/esphome/components }#" \
             esphome/alpha-sign.yaml > ci/alpha-sign.yaml
           grep -q "type: local" ci/alpha-sign.yaml
+          cp esphome/debug.yaml ci/
           python - <<'EOF'
           import base64, os, re
           device = open("esphome/example-device.yaml").read()
@@ -59,9 +61,13 @@ jobs:
                               "packages:\n  alpha_sign: !include alpha-sign.yaml\n", device)
           assert n == 1, "example-device.yaml's packages block changed; update this step"
           open("ci/device.yaml", "w").write(device)
+          open("ci/device-debug.yaml", "w").write(device.replace(
+              "  alpha_sign: !include alpha-sign.yaml\n",
+              "  alpha_sign: !include alpha-sign.yaml\n  debug: !include debug.yaml\n"))
           key = base64.b64encode(os.urandom(32)).decode()
           open("ci/secrets.yaml", "w").write(
               f'wifi_ssid: "ci"\nwifi_password: "ci-password"\nalpha_sign_api_key: "{key}"\n')
           EOF
       - run: esphome config ci/device.yaml
-      - run: esphome compile ci/device.yaml
+      - run: esphome config ci/device-debug.yaml
+      - run: esphome compile ci/device-debug.yaml # a superset of device.yaml

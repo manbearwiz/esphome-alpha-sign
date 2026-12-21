@@ -37,6 +37,16 @@ uart:
 
 For more signs, add one device per sign, each with its own `name`.
 
+### Debugging tools
+
+[esphome/debug.yaml](../esphome/debug.yaml) adds a `send_command` action that sends the sign any [protocol command](protocol-notes.md) and a **Sign reply** sensor that shows its answer. They're for checking what the sign actually stored: for example, `B0` reads the priority file and `F$` the file table. To add them, list the file in your device's package:
+
+```yaml
+    files: [esphome/alpha-sign.yaml, esphome/debug.yaml]
+```
+
+Nothing runs until you call the action, so it's fine to leave them in. The only standing cost is under 1 KB of RAM for a larger receive buffer.
+
 ## What you get in Home Assistant
 
 | Entity | What it does |

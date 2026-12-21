@@ -145,7 +145,7 @@ globals:
     type: std::string
     restore_value: false
     initial_value: '"auto"'
-  # True while poll_sign waits for the sign's answer. The sign drops a write that arrives while
+  # True while waiting for the sign's answer to a read. The sign drops a write that arrives while
   # it's answering, so send_cmd holds writes until then.
   - id: reading
     type: bool
@@ -252,6 +252,8 @@ script:
     mode: single
     then:
       - script.wait: send_cmd
+      - wait_until: # another read (debug.yaml's send_command) is waiting for its answer
+          lambda: return !id(reading);
       - lambda: |-
           id(reading) = true;
           alpha_sign::drain(id(sign_uart));

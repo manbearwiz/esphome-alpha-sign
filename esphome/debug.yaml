@@ -1,0 +1,48 @@
+# Optional debugging tools for alpha-sign.yaml: send the sign any protocol command from Home
+# Assistant and see its answer, without a firmware update per experiment. Add it after
+# alpha-sign.yaml in the device's package (see example-device.yaml). It does nothing until
+# send_command is called.
+
+api:
+  actions:
+    # Send a raw command (what goes between STX and EOT, with \xHH for other bytes and \xFF for a
+    # 100 ms pause), e.g. "B0" reads the priority file, "F$" the file table. The answer shows in
+    # Sign reply. Writes queued meanwhile wait until the answer is in.
+    - action: send_command
+      variables:
+        command: string
+      then:
+        - script.execute: { id: raw_command, cmd: !lambda return alpha_sign::unescape(command.str()); }
+
+uart:
+  id: sign_uart
+  rx_buffer_size: 1024 # room for long answers, like the file table
+
+script:
+  - id: raw_command
+    mode: queued
+    max_runs: 5
+    parameters:
+      cmd: string
+    then:
+      - script.wait: send_cmd
+      - wait_until:
+          lambda: return !id(reading);
+      - lambda: |-
+          id(reading) = true;
+          alpha_sign::drain(id(sign_uart));
+          alpha_sign::send(id(sign_uart), cmd);
+      - delay: 3s
+      - lambda: |-
+          id(reading) = false;
+          std::string raw = alpha_sign::drain(id(sign_uart)), data;
+          if (alpha_sign::parse_reply(raw, data))
+            id(sign_reply).publish_state(alpha_sign::escape(data).substr(0, 250));
+          else
+            id(sign_reply).publish_state("no reply (" + std::to_string(raw.size()) + " bytes)");
+
+text_sensor:
+  - platform: template
+    name: Sign reply
+    id: sign_reply
+    entity_category: diagnostic
