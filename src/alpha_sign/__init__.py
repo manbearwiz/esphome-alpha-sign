@@ -1,4 +1,4 @@
-"""Drive Alpha LED signs (Alpha 220C and friends) over RS-232.
+"""Drive Alpha LED signs (Alpha 220C and friends) over RS-232 or RS-485.
 
     from alpha_sign import Sign
 

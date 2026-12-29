@@ -1,6 +1,6 @@
 # PC bench tools and Python library
 
-Check a sign from a computer before building the ESP32 controller: read its status, test every LED, try every mode and color. The same package is a small Python library for scripting a sign directly. It runs on anything with Python 3.10+ and a serial port: Windows, Mac, Linux, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md#from-a-pc-usb-serial-adapter)).
+Check a sign from a computer, over RS-232 or RS-485, before building the ESP32 controller: read its status, test every LED, try every mode and color. The same package is a small Python library for scripting a sign directly. It runs on anything with Python 3.10+ and a serial port: Windows, Mac, Linux, a Raspberry Pi. Wire it up first ([wiring.md](wiring.md#from-a-pc-usb-serial-adapter)).
 
 ## Install
 
@@ -62,6 +62,10 @@ with Sign.open("/dev/ttyUSB0") as sign:
 - `alpha_sign.protocol` is pure bytes with no I/O. You can use it over a TCP serial bridge or anything else that moves bytes; `Sign` only needs an object with `write`, `flush`, `read` and `close`.
 - Mode, color and font names are in `protocol.ALL_MODES`, `protocol.COLORS` and `protocol.FONTS`.
 - [protocol-notes.md](protocol-notes.md) has what works on a 220C and its quirks.
+
+## RS-485
+
+The tools send the same bytes over RS-485, so a USB-to-RS-485 adapter that switches direction by itself should work like any other port. Wire A to RJ12 pin 2, B to pin 5 and GND to pin 1. This was tested with a XIAO and Seeed's RS485 board passing bytes through from USB, not with an off-the-shelf adapter.
 
 ## Raspberry Pi
 

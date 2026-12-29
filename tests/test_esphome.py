@@ -52,3 +52,15 @@ def test_header_has_no_hand_written_tables():
 def test_package_has_no_secrets():
     # Devices supply Wi-Fi and the API key; the shared package must not reference them.
     assert "!secret" not in PACKAGE.read_text(encoding="utf-8")
+
+
+def test_rs485_only_moves_the_uart_pins():
+    # rs485.yaml overrides alpha-sign.yaml's UART by its id; nothing else may differ.
+    def load(path):
+        return yaml.load(path.read_text(encoding="utf-8"), Loader=_EsphomeLoader)
+
+    base, rs485 = load(PACKAGE)["uart"], load(ROOT / "esphome" / "rs485.yaml")
+    assert list(rs485) == ["uart"]
+    assert set(rs485["uart"]) == {"id", "tx_pin", "rx_pin"}
+    assert rs485["uart"]["id"] == base["id"]
+    assert {rs485["uart"]["tx_pin"], rs485["uart"]["rx_pin"]}.isdisjoint({base["tx_pin"], base["rx_pin"]})

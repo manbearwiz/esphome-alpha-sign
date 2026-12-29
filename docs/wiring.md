@@ -15,7 +15,16 @@ The sign's data jack is a 6-pin modular (RJ12, 6P6C) socket. It carries RS-232, 
 
 Cord colors vary, so check with a meter. With the sign on, pin 6 reads +5 V against pin 1.
 
-Everything here uses RS-232: pins 1, 3 and 4. RS-485 (pins 2 and 5) is for chaining several signs and hasn't been tested.
+Use either RS-232 or RS-485, not both. The sign speaks the same protocol on each:
+
+| | RS-232 | RS-485 |
+|---|---|---|
+| Sign pins | 1, 3, 4 | 1, 2, 5 |
+| ESP32 needs | A MAX3232 level shifter | An RS-485 transceiver, such as [Seeed's board for XIAO](#rs-485-from-a-xiao-esp32-c6) |
+| Cable length (from the [manual](vendor/Networking.Alpha.Signs.pn.97000112.pdf)) | Up to 50 ft | Up to 4000 ft |
+| Tested on a 220C | Yes | Yes, on the bench |
+
+The 220C detects which one is in use, so there's nothing to set. Some other models have an RS232/RS485 jumper inside or separate jacks: see appendices D and E of the [networking manual](vendor/Networking.Alpha.Signs.pn.97000112.pdf). **Unplug the sign from the wall before opening it.**
 
 ## The cord
 
@@ -43,6 +52,8 @@ The modular adapters ship with loose pins you push into the DB9 holes. Check eac
 
 ## From an ESP32 (or a Raspberry Pi's GPIO UART)
 
+This is the RS-232 wiring. For RS-485, see [below](#rs-485-from-a-xiao-esp32-c6).
+
 A microcontroller's UART is 3.3 V logic, so it needs an RS-232 level shifter in between. Use a **MAX3232** (works at 3.3 V), not a MAX232 (5 V only). The tested build uses a Seeed XIAO ESP32-C6, an Adafruit RS232 Pal and a SparkFun RJ11 breakout:
 
 | From | To |
@@ -62,3 +73,24 @@ On the SparkFun breakout, pin 6 is the end next to the "Y" label, and pin 1 is n
 A Raspberry Pi works the same way: its GPIO UART (pins 8 and 10, `/dev/serial0`) goes to a MAX3232 module instead of the XIAO. A USB-RS-232 adapter on the Pi is simpler, though.
 
 For a permanent soldered version, see [perfboard.md](perfboard.md).
+
+## RS-485 from a XIAO ESP32-C6
+
+Tested with a Seeed XIAO ESP32-C6 plugged into Seeed's [RS485 expansion board for XIAO](https://wiki.seeedstudio.com/XIAO-RS485-Expansion-Board/), **V1.2**. Its screw terminals take the cord's wires directly:
+
+| RS485 board | Sign RJ12 |
+|---|---|
+| A | pin 2 (RS-485 +) |
+| B | pin 5 (RS-485 −) |
+| GND | pin 1 (GND) |
+
+- **Insulate pin 6** (+5 V) while the XIAO is powered over USB, and leave the board's 5V terminal empty.
+- **Check pin numbers with a meter**, as for RS-232. The sign maker's own cords don't agree on colors.
+- **120R switch:** NC (off) worked on a short cord. For a long cable, turn it on: the manual calls for termination at both ends of the line.
+- **UART pins:** D4 (GPIO22) is TX and D5 (GPIO23) is RX. The board uses D4 and D5, not the D6 and D7 of the RS-232 build.
+- **Direction:** V1.2 switches between sending and receiving by itself, so no direction pin is needed.
+- **No reply?** Try swapping A and B. Makers label them differently, and it does no harm.
+
+Then add `rs485.yaml` to the ESPHome config ([esphome.md](esphome.md#rs-485)).
+
+**Use one controller per sign.** RS-485 lets signs share a cable, but this project doesn't use that: everything goes to address `00`, which every sign obeys.
