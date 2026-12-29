@@ -371,12 +371,23 @@ actions:
 
 ## Power from the sign
 
-The sign's RJ12 pin 6 supplies +5 V (fused, 200 mA), which can power the ESP32, so each sign needs just one cable. The ESP32's average draw fits easily; its Wi-Fi transmit bursts are briefly higher, so a **1000 µF capacitor** across 5 V and GND covers them. This has worked on the bench; a long soak test is still to do.
+The sign's RJ12 pin 6 supplies +5 V (fused, 200 mA), which can power the ESP32, so each sign needs just one cable. It works on both builds:
 
-- Wire RJ12 pin 6 to the XIAO's **5V** pin, and the capacitor across 5V and GND with its **stripe (−) to ground**.
-- **Never plug USB into the XIAO while it's connected to the sign.** The XIAO's 5V pin is tied to USB power, so the PC and the sign would feed each other. Flash over USB first with the sign cable unplugged; after that, update over Wi-Fi. (The [custom PCB](../hardware/README.md#usb-and-the-5v-terminal-at-the-same-time) has a diode that makes this safe.)
+- **RS-232 build**, with a 1000 µF capacitor: has run a 220C this way long-term.
+- **RS-485 build** on Seeed's board, with no added capacitor: ran a 220C through several minutes of solid amber (117 of 120 columns), including a firmware update over Wi-Fi, with no unexpected resets.
+
+**On Seeed's RS485 board (V1.2):**
+
+- Set the board's 5V switch to **IN**.
+- Wire RJ12 pin 6 to the **5V** screw terminal, not the 12V one next to it.
+
+**On the RS-232 build:** wire RJ12 pin 6 to the XIAO's **5V** pin, and a **1000 µF capacitor** across 5V and GND with its **stripe (−) to ground**. It covers the Wi-Fi transmit bursts, which briefly draw more than the sign's 200 mA.
+
+**On either build:**
+
+- **Don't plug USB into the XIAO while it's connected to the sign.** On the RS-232 build, the XIAO's 5V pin is tied to USB power, so the PC and the sign would feed each other. Seeed's schematic shows a diode at the 5V terminal that should prevent this with the switch on IN, but that hasn't been tested. Flash over USB first with the sign cable unplugged; after that, update over Wi-Fi.
 - **Power up in this order:** connect the cord while the sign is unplugged from the wall, then plug the sign in. Hot-plugging a discharged 1000 µF capacitor onto pin 6 draws a current spike that could trip the sign's fuse.
-- **If it browns out** (Uptime keeps resetting, Reset reason says Brownout): add `wifi: output_power: 10dB` and `power_save_mode: light` to your device YAML, or power the ESP32 from USB instead.
+- **If it browns out** (Uptime keeps resetting; Reset reason may say Brownout or just power-on): on Seeed's board, add a 1000 µF capacitor across the 5V and GND terminals. On either build, you can also add `wifi: output_power: 10dB` and `power_save_mode: light` to your device YAML, or power the ESP32 from USB instead.
 
 If the fuse does trip, data still works and nothing is damaged, but that sign then needs USB power if the fuse isn't self-resetting.
 

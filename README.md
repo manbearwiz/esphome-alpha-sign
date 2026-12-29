@@ -28,7 +28,7 @@ data:
 ## Build one
 
 1. **Parts** ([parts.md](docs/parts.md)): a Seeed XIAO ESP32-C6, Seeed's ready-made RS485 expansion board for it, and a 6-wire RJ12 cord.
-2. **Wiring** ([wiring.md](docs/wiring.md#rs-485-from-a-xiao-esp32-c6)): plug the XIAO into the board and put three of the cord's wires in its screw terminals. No soldering.
+2. **Wiring** ([wiring.md](docs/wiring.md#rs-485-from-a-xiao-esp32-c6)): plug the XIAO into the board and put three of the cord's wires in its screw terminals, or four to [power it from the sign](docs/esphome.md#power-from-the-sign). No soldering.
 3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add [rs485.yaml](docs/esphome.md#rs-485) to its package and your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
 
 **RS-232 works too,** with a MAX3232 level shifter instead of the RS485 board: see the [parts](docs/parts.md#the-rs-232-build) and [wiring](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart). It takes some soldering, but it's the build with the most testing so far.
@@ -62,11 +62,10 @@ See [python.md](docs/python.md). The same package is a small Python library too,
 
 Working on an Alpha 220C: messages, all modes, effects and colors, page breaks, the clock, STRING files, DOTS pictures, beeps, reading status back, and the ESPHome controller powered from the sign.
 
-The ESPHome controller also runs the 220C over RS-485, on Seeed's board.
+The ESPHome controller also runs the 220C over RS-485, on Seeed's board. Either build can run on the sign's own power.
 
 Not tested yet:
 - other Alpha sign models
-- a long soak test of powering the ESP32 from the sign
 - the flash and speed tags
 
 Issues and reports from other sign models are welcome.

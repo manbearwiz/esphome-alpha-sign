@@ -84,7 +84,7 @@ Tested with a Seeed XIAO ESP32-C6 plugged into Seeed's [RS485 expansion board fo
 | B | pin 5 (RS-485 −) |
 | GND | pin 1 (GND) |
 
-- **Insulate pin 6** (+5 V) while the XIAO is powered over USB, and leave the board's 5V terminal empty.
+- **Pin 6 (+5 V):** to power the XIAO from the sign, wire it to the board's **5V** terminal with the 5V switch on **IN** ([esphome.md](esphome.md#power-from-the-sign)). To power it over USB, insulate pin 6 and leave the 5V terminal empty.
 - **Check pin numbers with a meter**, as for RS-232. The sign maker's own cords don't agree on colors.
 - **120R switch:** NC (off) worked on a short cord. For a long cable, turn it on: the manual calls for termination at both ends of the line.
 - **UART pins:** D4 (GPIO22) is TX and D5 (GPIO23) is RX. The board uses D4 and D5, not the D6 and D7 of the RS-232 build.
