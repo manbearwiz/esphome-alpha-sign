@@ -14,7 +14,7 @@ The one to build: ready-made boards, few parts and no soldering. It works on a 2
 | 1 | Seeed [RS485 expansion board for XIAO](https://wiki.seeedstudio.com/XIAO-RS485-Expansion-Board/), V1.2 |
 | 1 | 6-wire RJ12 cord with one plug cut off; three wires go in the screw terminals ([wiring.md](wiring.md#rs-485-from-a-xiao-esp32-c6)) |
 
-Power it from a USB supply. Powering it from the sign's pin 6 hasn't been tried with this board.
+Power it from the sign's pin 6 with a fourth wire and nothing else to buy ([esphome.md](esphome.md#power-from-the-sign)), or from a USB supply.
 
 ## The RS-232 build
 
@@ -81,7 +81,7 @@ PCB modular jacks have pins on a staggered grid that doesn't fit 0.1" perfboard,
 Where the 5 V can come from:
 
 1. **A USB wall adapter** (500 mA or more). Always works, but it's an extra cable per sign.
-2. **The sign's RJ12 pin 6** (+5 V, fused, 200 mA). Works with a 1000 µF capacitor for the bursts; see [esphome.md](esphome.md#power-from-the-sign). One cable per sign.
+2. **The sign's RJ12 pin 6** (+5 V, fused, 200 mA). One cable per sign. The RS-232 build uses a 1000 µF capacitor for the bursts; Seeed's RS485 board has worked without one. See [esphome.md](esphome.md#power-from-the-sign).
 3. **The sign's internal 5 V supply.** Plenty of current, but you have to open the sign (mains inside: unplug it first), find the right rail and add an inline fuse.
 
 ## Form factors
@@ -91,6 +91,6 @@ Where the 5 V can come from:
 | Build | Perfboard in a small box on the back, plugged into the jack | Same, no wall adapter | Powered from the sign's supply; antenna out through the plastic end cap | XIAO sockets + SP3232E + screw terminal ([hardware/](../hardware/)) |
 | Cables | Power + RJ12 | **RJ12 only** | **None extra** | **One cord**, cut and wired into the terminal |
 | Opens the sign? | No | No | **Yes** | — |
-| Risk | Lowest | Brownouts under Wi-Fi peaks (the capacitor handles them in testing) | Mains safety | Design time |
+| Risk | Lowest | Brownouts under Wi-Fi peaks (none seen on a 220C) | Mains safety | Design time |
 
 A more advanced internal option is to tap the sign's own logic-level serial signals, before its RS-232 chip, and skip the MAX3232 entirely. Those are likely 5 V logic, so the ESP32's input would need a resistor divider. Nobody has traced a 220C's board for this yet.
