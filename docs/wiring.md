@@ -22,7 +22,7 @@ Use either RS-232 or RS-485, not both. The sign speaks the same protocol on each
 | Sign pins | 1, 3, 4 | 1, 2, 5 |
 | ESP32 needs | A MAX3232 level shifter | An RS-485 transceiver, such as [Seeed's board for XIAO](#rs-485-from-a-xiao-esp32-c6) |
 | Cable length (from the [manual](vendor/Networking.Alpha.Signs.pn.97000112.pdf)) | Up to 50 ft | Up to 4000 ft |
-| Tested on a 220C | Yes | Yes, on the bench |
+| Tested on a 220C | Yes | Yes |
 
 The 220C detects which one is in use, so there's nothing to set. Some other models have an RS232/RS485 jumper inside or separate jacks: see appendices D and E of the [networking manual](vendor/Networking.Alpha.Signs.pn.97000112.pdf). **Unplug the sign from the wall before opening it.**
 
