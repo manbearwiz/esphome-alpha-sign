@@ -23,7 +23,7 @@ The config needs [one more file](#rs-485) for it.
 
 RS-232 wiring is in [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart); a soldered layout is in [perfboard.md](perfboard.md); part numbers and alternatives are in [parts.md](parts.md).
 
-Other ESP32 boards work too: change `esp32:` and the UART pins in your device YAML. Avoid the ESP8266, which has only one usable UART.
+[Other ESP32 boards](#other-esp32-boards) work too. Avoid the ESP8266, which has only one usable UART.
 
 ## Install
 
@@ -41,8 +41,8 @@ Anything you add to your device YAML overrides the package, for example other UA
 
 ```yaml
 uart:
-  tx_pin: GPIO21
-  rx_pin: GPIO20
+  tx_pin: D8
+  rx_pin: D9
 ```
 
 For more signs, add one device per sign, each with its own `name`.
@@ -56,6 +56,41 @@ The package is set up for the RS-232 wiring. For Seeed's RS485 expansion board, 
 ```
 
 The order matters: listed first, it's silently ignored. It only moves the UART to the pins that board uses. Everything else is the same. With a different RS-485 board, set the pins in your device YAML as above. If the board needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
+
+### Other ESP32 boards
+
+You don't need to fork the repo. Change the board and pins in your device YAML, and drop what only the XIAO ESP32-C6 has. This is for a classic ESP32 DevKit (it compiles, but hasn't been run on a sign):
+
+```yaml
+esp32:
+  board: esp32dev
+logger:
+  hardware_uart: UART0
+uart:
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+switch: # the XIAO's antenna switch
+  - id: !remove rf_switch_enable
+  - id: !remove external_antenna
+binary_sensor:
+  - id: !extend boot_button
+    pin:
+      number: GPIO0
+```
+
+### Pinning a version, or using a fork
+
+By default your device follows this repo's `master`. The package has two halves, the YAML and its C++ helpers, so to pin a version or use a fork, set both to the same place:
+
+```yaml
+substitutions:
+  alpha_sign_source: github://YOUR-NAME/esphome-alpha-sign@YOUR-REF # the C++ helpers
+
+packages:
+  alpha_sign:
+    url: https://github.com/YOUR-NAME/esphome-alpha-sign # the YAML
+    ref: YOUR-REF # a branch, a tag or a full commit hash
+```
 
 ### Debugging tools
 

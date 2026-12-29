@@ -64,3 +64,11 @@ def test_rs485_only_moves_the_uart_pins():
     assert set(rs485["uart"]) == {"id", "tx_pin", "rx_pin"}
     assert rs485["uart"]["id"] == base["id"]
     assert {rs485["uart"]["tx_pin"], rs485["uart"]["rx_pin"]}.isdisjoint({base["tx_pin"], base["rx_pin"]})
+
+
+def test_component_source_is_overridable():
+    # A device that pins a version or uses a fork must be able to move the C++ helpers along with
+    # the YAML, so the source has to come from the substitution and nowhere else.
+    config = yaml.load(PACKAGE.read_text(encoding="utf-8"), Loader=_EsphomeLoader)
+    assert [c["source"] for c in config["external_components"]] == ["${alpha_sign_source}"]
+    assert config["substitutions"]["alpha_sign_source"] == "github://manbearwiz/esphome-alpha-sign@master"
