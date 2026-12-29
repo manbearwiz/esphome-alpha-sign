@@ -6,7 +6,7 @@ Prices are rough single-unit USD from late 2026.
 
 ## The RS-485 build
 
-The one to build: ready-made boards, few parts and no soldering. It's tested on the bench, but only briefly.
+The one to build: ready-made boards, few parts and no soldering. It works on a 220C, though it's newer and has had less testing than the RS-232 build.
 
 | Qty per sign | Part |
 |---|---|

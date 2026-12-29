@@ -62,11 +62,10 @@ See [python.md](docs/python.md). The same package is a small Python library too,
 
 Working on an Alpha 220C: messages, all modes, effects and colors, page breaks, the clock, STRING files, DOTS pictures, beeps, reading status back, and the ESPHome controller powered from the sign.
 
-Over RS-485, reading status and showing a priority message work on the 220C from a PC, through the XIAO and Seeed's board.
+The ESPHome controller also runs the 220C over RS-485, on Seeed's board.
 
 Not tested yet:
 - other Alpha sign models
-- the ESPHome controller over RS-485 (the config is checked, but it hasn't run a sign yet)
 - a long soak test of powering the ESP32 from the sign
 - the flash and speed tags
 
