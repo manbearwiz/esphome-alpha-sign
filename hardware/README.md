@@ -1,4 +1,6 @@
-# Custom PCB
+# Custom PCB (RS-232)
+
+**Starting from scratch?** The [RS-485 build](../docs/wiring.md#rs-485-from-a-xiao-esp32-c6) uses a ready-made board that you can buy now. This one is for RS-232.
 
 A 47 × 22 mm board to replace the [perfboard build](../docs/perfboard.md). [JLCPCB](https://jlcpcb.com/) makes it and solders every part on it, including the terminal and the XIAO's sockets. You plug in the XIAO and wire the terminal's plug.
 
@@ -18,7 +20,7 @@ A 47 × 22 mm board to replace the [perfboard build](../docs/perfboard.md). [JLC
 The same circuit as the perfboard, with a bare level-shifter chip in place of the RS232 Pal module, a terminal in place of the RJ12 jack, and two activity LEDs:
 
 - **U1**, an SP3232E (a MAX3232 equivalent with ±15 kV ESD protection), converts between the XIAO's 3.3 V UART and RS-232. C1 to C4 are its charge-pump capacitors and C5 decouples its supply. It uses the chip's second channel, which has its 3.3 V pins on one side and its RS-232 pins on the other; the unused first channel's input is tied to ground.
-- **U2**, the XIAO ESP32-C6, plugs into two 1×7 sockets, J2 and J3. D6 is TX and D7 is RX, as in [wiring.md](../docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart).
+- **U2**, the XIAO ESP32-C6, plugs into two 1×7 sockets, J2 and J3. D6 is TX and D7 is RX, as in [wiring.md](../docs/wiring.md#rs-232-from-an-esp32-or-raspberry-pi).
 - **J1**, a 4-way pluggable terminal. Top to bottom: **GND**, **TX** (RS-232 out), **RX** (RS-232 in), **5V** in.
 - **D1**, a Schottky diode, connects the terminal's 5V to the XIAO's 5V pin.
 - **C6**, 1000 µF, covers the XIAO's Wi-Fi bursts, as on the perfboard.
@@ -35,7 +37,7 @@ The plug half of the terminal pulls off the board, so you can wire it in your ha
 | RX | 4 (sign TXD) | 3 (TXD) |
 | 5V | 6 (optional) | — (power the XIAO over USB) |
 
-For an Alpha sign, cut one plug off a 6-wire RJ12 cord ([wiring.md](../docs/wiring.md#the-cord) has the pinout). Wire colors aren't standard, so with the cord unplugged, use a meter's continuity beep between each contact of the remaining plug and the cut wires, and note which wire goes to pins 1, 3, 4 and 6. Cut back the other two.
+For an Alpha sign, cut one plug off a 6-wire RJ12 cord ([wiring.md](../docs/wiring.md#the-signs-jack) has the pinout). Wire colors aren't standard, so with the cord unplugged, use a meter's continuity beep between each contact of the remaining plug and the cut wires, and note which wire goes to pins 1, 3, 4 and 6. Cut back the other two.
 
 If a device doesn't answer, swap the TX and RX wires. RS-232 outputs are current-limited, so getting them backwards does no harm. Some DB9 devices (modem-style ones) have pins 2 and 3 the other way round.
 

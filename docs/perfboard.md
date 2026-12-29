@@ -1,6 +1,8 @@
-# Perfboard build (one sign)
+# Perfboard build (RS-232, one sign)
 
-A permanent version of the ESP32 controller on plain perfboard (isolated pads, 0.1" grid), powered from the sign's RJ12 pin 6. It's the circuit from [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart): XIAO ESP32-C6, Adafruit RS232 Pal, SparkFun RJ11 breakout and a 1000 µF capacitor. Parts are in [parts.md](parts.md).
+**Starting from scratch?** The [RS-485 build](wiring.md#rs-485-from-a-xiao-esp32-c6) needs no perfboard or soldering. This page is for the RS-232 build.
+
+A permanent version of the RS-232 controller on plain perfboard (isolated pads, 0.1" grid), powered from the sign's RJ12 pin 6. It's the circuit from [wiring.md](wiring.md#rs-232-from-an-esp32-or-raspberry-pi): XIAO ESP32-C6, Adafruit RS232 Pal, SparkFun RJ11 breakout and a 1000 µF capacitor. Parts are in [parts.md](parts.md).
 
 ![Perfboard layout: component side and mirrored solder side](perfboard-layout.png)
 
