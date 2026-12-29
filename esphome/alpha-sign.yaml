@@ -6,6 +6,7 @@
 #
 # Wiring: XIAO D6 (GPIO16, TX) -> shifter TTL T1 in; XIAO D7 (GPIO17, RX) <- shifter TTL R1 out;
 # shifter VCC = XIAO 3V3. RS-232 T1 out -> sign RJ12 pin 3, R1 in <- pin 4, GND -> pin 1.
+# For RS-485, add rs485.yaml, which changes the UART pins.
 
 substitutions: # defaults; each device sets its own
   name: alpha-sign

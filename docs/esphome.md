@@ -4,14 +4,24 @@ An ESP32 running ESPHome sits on the back of the sign, joins your Wi-Fi, and sho
 
 ## Hardware
 
-The tested build costs about $15 per sign:
+The sign's jack carries both RS-485 and RS-232, and either works.
 
-- **Seeed XIAO ESP32-C6.** Small, cheap, and has a connector for an external antenna.
+**RS-485** is the simplest to build:
+
+- **Seeed XIAO ESP32-C6** with pre-soldered headers. Small, cheap, and has a connector for an external antenna.
+- **Seeed RS485 expansion board for XIAO** (V1.2). The XIAO plugs into it.
+- A short 6-wire RJ12 cord with one plug cut off; three wires go in the board's screw terminals ([wiring](wiring.md#rs-485-from-a-xiao-esp32-c6)).
+
+The config needs [one more file](#rs-485) for it.
+
+**RS-232** has had the most testing, and costs about $15 per sign:
+
+- **Seeed XIAO ESP32-C6**, as above.
 - **Adafruit RS232 Pal** (a MAX3232E level shifter). Any 3.3 V MAX3232 module works.
 - **SparkFun RJ11 breakout** with its 6-pin jack, and a short 6-wire straight-through RJ12 cord.
 - **1000 µF 16 V capacitor**, if you power it from the sign (below).
 
-Wiring is in [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart); a soldered layout is in [perfboard.md](perfboard.md); part numbers and alternatives are in [parts.md](parts.md).
+RS-232 wiring is in [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart); a soldered layout is in [perfboard.md](perfboard.md); part numbers and alternatives are in [parts.md](parts.md).
 
 Other ESP32 boards work too: change `esp32:` and the UART pins in your device YAML. Avoid the ESP8266, which has only one usable UART.
 
@@ -36,6 +46,16 @@ uart:
 ```
 
 For more signs, add one device per sign, each with its own `name`.
+
+### RS-485
+
+The package is set up for the RS-232 wiring. For Seeed's RS485 expansion board, add [esphome/rs485.yaml](../esphome/rs485.yaml) to your device's package, after `alpha-sign.yaml`:
+
+```yaml
+    files: [esphome/alpha-sign.yaml, esphome/rs485.yaml]
+```
+
+The order matters: listed first, it's silently ignored. It only moves the UART to the pins that board uses. Everything else is the same. With a different RS-485 board, set the pins in your device YAML as above. If the board needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
 
 ### Debugging tools
 

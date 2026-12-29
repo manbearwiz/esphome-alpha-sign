@@ -1,0 +1,13 @@
+# RS-485 instead of RS-232, using Seeed's RS485 expansion board for XIAO (V1.2).
+# Add it after alpha-sign.yaml in the device's package (see example-device.yaml).
+#
+# Only the UART pins differ: the sign speaks the same protocol on both, and a 220C detects which
+# one is in use. The V1.2 board switches between sending and receiving by itself, so there's no
+# direction pin to set.
+#
+# Wiring: board A -> sign RJ12 pin 2, B -> pin 5, GND -> pin 1.
+
+uart:
+  id: sign_uart
+  tx_pin: GPIO22 # XIAO D4
+  rx_pin: GPIO23 # XIAO D5

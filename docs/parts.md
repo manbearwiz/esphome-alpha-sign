@@ -1,10 +1,22 @@
 # Parts
 
-What to buy for an ESP32 controller ([esphome.md](esphome.md)). The sign talks RS-232 at 9600 baud on its RJ12 jack, so you need an ESP32 with a spare UART, an RS-232 level shifter, a way to plug into the jack, and 5 V.
+What to buy for an ESP32 controller ([esphome.md](esphome.md)). The sign talks RS-232 or RS-485 at 9600 baud on its RJ12 jack, so you need an ESP32 with a spare UART, an RS-232 level shifter or an RS-485 transceiver, a way to plug into the jack, and 5 V.
 
 Prices are rough single-unit USD from late 2026.
 
-## The tested build
+## The RS-485 build
+
+The one to build: ready-made boards, few parts and no soldering. It's tested on the bench, but only briefly.
+
+| Qty per sign | Part |
+|---|---|
+| 1 | Seeed XIAO ESP32-C6 with pre-soldered headers (Mouser 713-102010636, ~$6.40) |
+| 1 | Seeed [RS485 expansion board for XIAO](https://wiki.seeedstudio.com/XIAO-RS485-Expansion-Board/), V1.2 |
+| 1 | 6-wire RJ12 cord with one plug cut off; three wires go in the screw terminals ([wiring.md](wiring.md#rs-485-from-a-xiao-esp32-c6)) |
+
+Power it from a USB supply. Powering it from the sign's pin 6 hasn't been tried with this board.
+
+## The RS-232 build
 
 Everything here plugs into a breadboard first and moves to perfboard later ([perfboard.md](perfboard.md)). No DB9 anywhere: a 6-wire RJ12 cord plugs into a SparkFun breakout, which brings the jack's pins out on a 0.1" row.
 

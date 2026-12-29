@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "alpha-sign"
 version = "0.1.0"
-description = "Bench tools and a small library for Alpha / BetaBrite LED signs over RS-232 (companion to the esphome-alpha-sign ESPHome component)"
+description = "Bench tools and a small library for Alpha / BetaBrite LED signs over RS-232 or RS-485 (companion to the esphome-alpha-sign ESPHome component)"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"

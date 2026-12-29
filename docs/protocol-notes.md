@@ -6,8 +6,9 @@ The [vendor manual](vendor/Alpha.Sign.Communication.Protocol.PN.97088061.pdf) co
 
 - **Protocol level:** EZKEY II / Alpha 1.0 only. Alpha 2.0 and 3.0 commands are ignored.
 - **Settings:** 9600 baud, 8N1, no flow control, out of the box. The sign also accepts 1200–4800 baud and 7E2 framing.
+- **RS-232 or RS-485:** the 220C answers on either, and detects which is in use. The protocol, settings and replies are the same.
 - **Baud detection:** the sign works out the baud rate from the 5 NUL bytes that start each packet, so always send them.
-- **Addressing:** type `Z` with address `00` reaches every sign on the line. Fine for one sign per cable.
+- **Addressing:** type `Z` with address `00` reaches every sign on the line. Fine here, with one controller per sign.
 - **Packet:** `NUL×5 SOH "Z00" STX <command> EOT`. `alpha_sign.protocol.packet()` builds it.
 - **Pacing:** leave about 300 ms between packets. Both the library and the ESPHome component do.
 
