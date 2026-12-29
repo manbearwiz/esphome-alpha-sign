@@ -11,6 +11,9 @@
 substitutions: # defaults; each device sets its own
   name: alpha-sign
   friendly_name: Alpha Sign
+  # Where the C++ helpers come from. If your package's url or ref isn't this repo's master, set this
+  # to match, or you'll get this YAML with master's helpers.
+  alpha_sign_source: github://manbearwiz/esphome-alpha-sign@master
 
 esphome:
   name: ${name}
@@ -24,16 +27,14 @@ esphome:
       - script.execute: poll_sign
 
 external_components:
-  - source: github://manbearwiz/esphome-alpha-sign@master
+  - source: ${alpha_sign_source}
     components: [alpha_sign]
     refresh: 0s # always pull the latest while we're developing; raise to 1d later
 
 alpha_sign: # loads the alpha_sign:: helpers used in the lambdas below
 
 esp32:
-  variant: esp32c6
-  board: esp32-c6-devkitc-1
-  flash_size: 4MB # XIAO ESP32-C6
+  board: seeed_xiao_esp32c6 # also sets the chip, the 4 MB flash and pin names like D6 and BOOT
   framework:
     type: esp-idf
 
@@ -118,8 +119,8 @@ ota:
 # power-up; the sign ignores them because they aren't valid packets.)
 uart:
   id: sign_uart
-  tx_pin: GPIO16 # XIAO D6
-  rx_pin: GPIO17 # XIAO D7
+  tx_pin: D6
+  rx_pin: D7
   baud_rate: 9600
   data_bits: 8
   parity: NONE
@@ -379,17 +380,17 @@ switch:
     turn_off_action:
       - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::speaker(false); }
 
-  # XIAO ESP32-C6 antenna switch (per Seeed's wiki): GPIO3 low enables the RF switch,
-  # GPIO14 picks the antenna (low = onboard ceramic, high = external U.FL).
+  # XIAO ESP32-C6 antenna switch (per Seeed's wiki): RF_SWITCH_EN low enables the RF switch,
+  # RF_ANT_SELECT picks the antenna (low = onboard ceramic, high = external U.FL).
   - platform: gpio
     id: rf_switch_enable
-    pin: GPIO3
+    pin: RF_SWITCH_EN
     restore_mode: ALWAYS_OFF
     internal: true
   - platform: gpio
     name: External antenna
     id: external_antenna
-    pin: GPIO14
+    pin: RF_ANT_SELECT
     restore_mode: ALWAYS_OFF
     entity_category: config
 
@@ -424,7 +425,7 @@ binary_sensor:
     id: boot_button
     internal: true
     pin:
-      number: GPIO9
+      number: BOOT
       inverted: true
       mode: { input: true, pullup: true }
       ignore_strapping_warning: true

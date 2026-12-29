@@ -24,4 +24,4 @@ wifi:
 
 # Anything below overrides the package, for example other UART pins:
 # uart:
-#   tx_pin: GPIO21
+#   tx_pin: D8

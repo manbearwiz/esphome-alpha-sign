@@ -9,5 +9,5 @@
 
 uart:
   id: sign_uart
-  tx_pin: GPIO22 # XIAO D4
-  rx_pin: GPIO23 # XIAO D5
+  tx_pin: D4
+  rx_pin: D5
