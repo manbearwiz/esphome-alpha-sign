@@ -1,0 +1,53 @@
+# The Seeed XIAO ESP32-C6 itself: chip, logging, antenna switch and BOOT button. It says nothing
+# about how the sign is wired to it: see xiao-c6-rs485.yaml and xiao-c6-rs232.yaml, which include
+# this. To support another board, copy this file and those as a starting point.
+
+esp32:
+  board: seeed_xiao_esp32c6 # also sets the chip, the 4 MB flash and pin names like D6 and BOOT
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG # keep logs on USB, off the sign's UART
+
+switch:
+  # XIAO ESP32-C6 antenna switch (per Seeed's wiki): RF_SWITCH_EN low enables the RF switch,
+  # RF_ANT_SELECT picks the antenna (low = onboard ceramic, high = external U.FL).
+  - platform: gpio
+    id: rf_switch_enable
+    pin: RF_SWITCH_EN
+    restore_mode: ALWAYS_OFF
+    internal: true
+  - platform: gpio
+    name: External antenna
+    id: external_antenna
+    pin: RF_ANT_SELECT
+    restore_mode: ALWAYS_OFF
+    entity_category: config
+
+binary_sensor:
+  # The XIAO's BOOT button (GPIO9). A press dismisses a timed show_message, like clear_message
+  # (back to the Message box, or to blank if the Display is off), and fires the Button event so
+  # Home Assistant can react, e.g. by marking whatever the alert was about as done.
+  # GPIO9 is a strapping pin: held down while the board starts, it boots into flashing mode.
+  - platform: gpio
+    id: boot_button
+    internal: true
+    pin:
+      number: BOOT
+      inverted: true
+      mode: { input: true, pullup: true }
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on: 20ms # debounce
+      - delayed_off: 20ms
+    on_press:
+      - script.execute: dismiss_message
+      - event.trigger: { id: button_event, event_type: press }
+
+event:
+  - platform: template
+    name: Button
+    id: button_event
+    icon: mdi:gesture-tap-button
+    event_types: [press]

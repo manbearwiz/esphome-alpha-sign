@@ -91,6 +91,6 @@ Tested with a Seeed XIAO ESP32-C6 plugged into Seeed's [RS485 expansion board fo
 - **Direction:** V1.2 switches between sending and receiving by itself, so no direction pin is needed.
 - **No reply?** Try swapping A and B. Makers label them differently, and it does no harm.
 
-Then add `rs485.yaml` to the ESPHome config ([esphome.md](esphome.md#rs-485)).
+In your ESPHome device, list the `xiao-c6-rs485.yaml` build ([esphome.md](esphome.md#install)).
 
 **Use one controller per sign.** RS-485 lets signs share a cable, but this project doesn't use that: everything goes to address `00`, which every sign obeys.

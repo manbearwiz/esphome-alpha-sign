@@ -1,0 +1,16 @@
+# Complete build: a Seeed XIAO ESP32-C6 with an RS-232 level shifter (MAX3232).
+# List this file in your device's package (see example-device.yaml).
+#
+# Wiring: XIAO D6 (TX) -> shifter TTL T1 in; XIAO D7 (RX) <- shifter TTL R1 out; shifter VCC = XIAO
+# 3V3. RS-232 T1 out -> sign RJ12 pin 3, R1 in <- pin 4, GND -> pin 1.
+
+packages:
+  sign: !include sign.yaml
+  board: !include board-xiao-c6.yaml
+
+# The chip's boot ROM also prints a few lines on these pins at power-up; the sign ignores them
+# because they aren't valid packets.
+uart:
+  id: sign_uart
+  tx_pin: D6
+  rx_pin: D7

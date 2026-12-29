@@ -41,47 +41,50 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/.platformio
-          key: platformio-${{ runner.os }}-${{ hashFiles('esphome/alpha-sign.yaml') }}
+          key: platformio-${{ runner.os }}-${{ hashFiles('esphome/*.yaml') }}
           restore-keys: platformio-${{ runner.os }}-
       - run: pip install esphome
       # Build example-device.yaml as a user would, but with this checkout's package and
       # component instead of the copies on GitHub's master branch, and throwaway secrets.
-      # device.yaml is the plain build; device-debug.yaml adds debug.yaml,
-      # and device-rs485.yaml adds rs485.yaml.
-      - name: Make a local test device
+      - name: Make local test devices
         run: |
           mkdir ci
-          sed "s#^  alpha_sign_source: .*#  alpha_sign_source: $GITHUB_WORKSPACE/esphome/components#" \
-            esphome/alpha-sign.yaml > ci/alpha-sign.yaml
-          grep -q "alpha_sign_source: $GITHUB_WORKSPACE" ci/alpha-sign.yaml
-          cp esphome/debug.yaml esphome/rs485.yaml ci/
+          cp esphome/*.yaml ci/
+          sed -i "s#^  alpha_sign_source: .*#  alpha_sign_source: $GITHUB_WORKSPACE/esphome/components#" ci/sign.yaml
+          grep -q "alpha_sign_source: $GITHUB_WORKSPACE" ci/sign.yaml
           python - <<'EOF'
           import base64, os, re
-          device = open("esphome/example-device.yaml").read()
-          device, n = re.subn(r"packages:\n  alpha_sign:\n(?:    .*\n)+",
-                              "packages:\n  alpha_sign: !include alpha-sign.yaml\n", device)
-          assert n == 1, "example-device.yaml's packages block changed; update this step"
-          open("ci/device.yaml", "w").write(device)
-          open("ci/device-debug.yaml", "w").write(device.replace(
-              "  alpha_sign: !include alpha-sign.yaml\n",
-              "  alpha_sign: !include alpha-sign.yaml\n  debug: !include debug.yaml\n"))
-          open("ci/device-rs485.yaml", "w").write(device.replace(
-              "  alpha_sign: !include alpha-sign.yaml\n",
-              "  alpha_sign: !include alpha-sign.yaml\n  rs485: !include rs485.yaml\n"))
+          example = open("esphome/example-device.yaml").read()
+          docs = open("docs/esphome.md").read()
+
+          def device(name, *files, extra=""):
+              packages = "".join(f"  p{i}: !include {f}\n" for i, f in enumerate(files))
+              text, n = re.subn(r"packages:\n  alpha_sign:\n(?:    .*\n)+", "packages:\n" + packages, example)
+              assert n == 1, "example-device.yaml's packages block changed; update this step"
+              open(f"ci/device-{name}.yaml", "w").write(text + extra)
+
+          device("rs485", "xiao-c6-rs485.yaml", "debug.yaml")
+          device("rs232", "xiao-c6-rs232.yaml")
+          device("old-name", "alpha-sign.yaml")
+          # The docs' own example of a board this repo has no file for.
+          section = docs.split("### Other ESP32 boards", 1)[1]
+          other = re.search(r"```yaml\n(esp32:.*?)```", section, re.S).group(1)
+          device("other-board", "sign.yaml", "debug.yaml", extra="\n" + other)
+
           key = base64.b64encode(os.urandom(32)).decode()
           open("ci/secrets.yaml", "w").write(
               f'wifi_ssid: "ci"\nwifi_password: "ci-password"\nalpha_sign_api_key: "{key}"\n')
           EOF
-      - name: RS-232 config uses the XIAO's D6 and D7
+      - name: Every build is valid, with the right pins
         run: |
-          esphome config ci/device.yaml > ci/rs232.txt
-          grep -q "number: 16" ci/rs232.txt
-          grep -q "number: 17" ci/rs232.txt
-      - run: esphome config ci/device-debug.yaml
-      - name: RS-485 config uses that board's pins
-        run: |
-          esphome config ci/device-rs485.yaml > ci/rs485.txt
-          grep -q "number: 22" ci/rs485.txt
-          grep -q "number: 23" ci/rs485.txt
-          ! grep -qE "number: (16|17)$" ci/rs485.txt
-      - run: esphome compile ci/device-debug.yaml # a superset of device.yaml
+          check() { # device, then the GPIO numbers its UART must use
+            esphome config "ci/device-$1.yaml" > ci/out.txt
+            pins=$(sed -n '/^uart:/,/^[a-z]/p' ci/out.txt | grep -oE 'number: [0-9]+' | grep -oE '[0-9]+' | xargs)
+            echo "$1: UART pins $pins"
+            test "$pins" = "$2"
+          }
+          check rs485 "22 23"
+          check rs232 "16 17"
+          check old-name "16 17"
+          check other-board "17 16"
+      - run: esphome compile ci/device-rs485.yaml

@@ -1,7 +1,7 @@
 """Alpha sign protocol helpers for ESPHome lambdas (header only).
 
 Loading this component (`alpha_sign:` in YAML) makes the `alpha_sign::` functions in
-alpha_sign.h available to lambdas. See esphome/alpha-sign.yaml for a full device.
+alpha_sign.h available to lambdas. See esphome/sign.yaml for how they're used.
 
 The mode, color, tag and icon tables aren't written in C++: to_code() below generates them from the
 Python library's src/alpha_sign/codes.py (ESPHome clones this whole repo, so it's always

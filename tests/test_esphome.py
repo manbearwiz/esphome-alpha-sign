@@ -7,7 +7,7 @@ import yaml
 from alpha_sign import codes
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "esphome" / "alpha-sign.yaml"
+PACKAGE = ROOT / "esphome" / "sign.yaml"
 HEADER = ROOT / "esphome" / "components" / "alpha_sign" / "alpha_sign.h"
 
 
@@ -54,16 +54,30 @@ def test_package_has_no_secrets():
     assert "!secret" not in PACKAGE.read_text(encoding="utf-8")
 
 
-def test_rs485_only_moves_the_uart_pins():
-    # rs485.yaml overrides alpha-sign.yaml's UART by its id; nothing else may differ.
-    def load(path):
-        return yaml.load(path.read_text(encoding="utf-8"), Loader=_EsphomeLoader)
+def _load(name):
+    return yaml.load((ROOT / "esphome" / name).read_text(encoding="utf-8"), Loader=_EsphomeLoader)
 
-    base, rs485 = load(PACKAGE)["uart"], load(ROOT / "esphome" / "rs485.yaml")
-    assert list(rs485) == ["uart"]
-    assert set(rs485["uart"]) == {"id", "tx_pin", "rx_pin"}
-    assert rs485["uart"]["id"] == base["id"]
-    assert {rs485["uart"]["tx_pin"], rs485["uart"]["rx_pin"]}.isdisjoint({base["tx_pin"], base["rx_pin"]})
+
+def test_sign_has_no_hardware_in_it():
+    # sign.yaml has to work on any board, so the chip, pins and GPIO entities live elsewhere.
+    sign = _load("sign.yaml")
+    assert "esp32" not in sign
+    assert not {"tx_pin", "rx_pin"} & set(sign["uart"])
+    for kind in ("switch", "binary_sensor"):
+        assert "gpio" not in {entity["platform"] for entity in sign[kind]}
+
+
+def test_builds_only_set_the_uart_pins():
+    # The RS-485 and RS-232 builds are the same sign and board, wired to different pins.
+    pins = set()
+    for name in ("xiao-c6-rs485.yaml", "xiao-c6-rs232.yaml"):
+        build = _load(name)
+        assert set(build) == {"packages", "uart"}
+        assert set(build["packages"]) == {"sign", "board"}
+        assert set(build["uart"]) == {"id", "tx_pin", "rx_pin"}
+        assert build["uart"]["id"] == _load("sign.yaml")["uart"]["id"]
+        pins |= {build["uart"]["tx_pin"], build["uart"]["rx_pin"]}
+    assert len(pins) == 4
 
 
 def test_component_source_is_overridable():
