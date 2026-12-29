@@ -2,105 +2,53 @@
 
 An ESP32 running ESPHome sits on the back of the sign, joins your Wi-Fi, and shows up in Home Assistant with a message box, mode and color pickers, and actions you can call from automations. One ESP32 per sign.
 
-## Hardware
-
-The sign's jack carries both RS-485 and RS-232, and either works.
-
-**RS-485** is the simplest to build:
-
-- **Seeed XIAO ESP32-C6** with pre-soldered headers. Small, cheap, and has a connector for an external antenna.
-- **Seeed RS485 expansion board for XIAO** (V1.2). The XIAO plugs into it.
-- A short 6-wire RJ12 cord with one plug cut off; three wires go in the board's screw terminals ([wiring](wiring.md#rs-485-from-a-xiao-esp32-c6)).
-
-**RS-232** has had the most testing, and costs about $15 per sign:
-
-- **Seeed XIAO ESP32-C6**, as above.
-- **Adafruit RS232 Pal** (a MAX3232E level shifter). Any 3.3 V MAX3232 module works.
-- **SparkFun RJ11 breakout** with its 6-pin jack, and a short 6-wire straight-through RJ12 cord.
-- **1000 µF 16 V capacitor**, if you power it from the sign (below).
-
-RS-232 wiring is in [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart); a soldered layout is in [perfboard.md](perfboard.md); part numbers and alternatives are in [parts.md](parts.md).
-
-[Other ESP32 boards](#other-esp32-boards) work too. Avoid the ESP8266, which has only one usable UART.
+You need the hardware from [parts.md](parts.md). Flash it first, as below, then [wire it to the sign](wiring.md#rs-485-from-a-xiao-esp32-c6).
 
 ## Install
 
-The config comes in two parts:
+You need [Home Assistant](https://www.home-assistant.io/) and the [ESPHome dashboard](https://esphome.io/install/getting-started/).
 
-- [esphome/example-device.yaml](../esphome/example-device.yaml) is the short file you paste into the dashboard: a name, Wi-Fi, an API key and a pointer to a build.
-- Everything else is a **remote package** that your device pulls from this repo, so fixes reach your sign the next time you click Install.
+1. In the ESPHome dashboard, create a device and replace its YAML with [example-device.yaml](../esphome/example-device.yaml). Change `name` and `friendly_name`.
+2. The example is set up for the RS-485 build. For the RS-232 build, change the file it lists:
 
-List one build in your device's `files:`
+   | Build | `files:` |
+   |---|---|
+   | XIAO ESP32-C6 on Seeed's RS485 board | `[esphome/xiao-c6-rs485.yaml]` |
+   | XIAO ESP32-C6 with a MAX3232 level shifter | `[esphome/xiao-c6-rs232.yaml]` |
 
-| Build | For |
-|---|---|
-| [xiao-c6-rs485.yaml](../esphome/xiao-c6-rs485.yaml) | XIAO ESP32-C6 on Seeed's RS485 expansion board |
-| [xiao-c6-rs232.yaml](../esphome/xiao-c6-rs232.yaml) | XIAO ESP32-C6 with a MAX3232 level shifter |
+3. Add `wifi_ssid`, `wifi_password` and `alpha_sign_api_key` to your ESPHome secrets ([secrets.yaml.example](../esphome/secrets.yaml.example) shows how to generate a key).
+4. With the XIAO **not connected to the sign**, flash it over USB (Install → Plug into this computer). After that, updates go over Wi-Fi.
+5. Home Assistant finds the device; add it with the API key. **Sign online** stays off for now.
+6. Unplug USB and [wire it to the sign](wiring.md#rs-485-from-a-xiao-esp32-c6). **Sign online** turns on within about a minute of powering up.
 
-```yaml
-    files: [esphome/xiao-c6-rs485.yaml]
-```
-
-1. In the ESPHome dashboard, create a device and replace its YAML with `example-device.yaml`. Change `name` and `friendly_name`.
-2. Add `wifi_ssid`, `wifi_password` and `alpha_sign_api_key` to your ESPHome secrets ([secrets.yaml.example](../esphome/secrets.yaml.example) shows how to generate a key).
-3. Flash it once over USB (Install → Plug into this computer). After that, updates go over Wi-Fi.
-4. Home Assistant finds the device; adopt it with the API key.
-
-Anything you add to your device YAML overrides the package, for example other UART pins:
-
-```yaml
-uart:
-  tx_pin: D8
-  rx_pin: D9
-```
+Your device YAML stays short because the rest is a **remote package**, pulled from this repo each time you click Install. That's also how you get fixes. Anything you add to your YAML overrides the package.
 
 For more signs, add one device per sign, each with its own `name`.
 
-### Other ESP32 boards
+## Power from the sign
 
-You don't need to fork the repo. [esphome/sign.yaml](../esphome/sign.yaml) is everything about the sign with no hardware in it, so list that and describe your board in the device YAML. This is for a classic ESP32 DevKit (it compiles, but hasn't been run on a sign):
+The sign's RJ12 pin 6 supplies +5 V (fused, 200 mA), enough to run the ESP32, so each sign needs just one cable.
 
-```yaml
-    files: [esphome/sign.yaml]
-```
+**RS-485 build (Seeed's board, V1.2):** connect pin 6 to the **5V** screw, not the 12V one below it, and set the 5V switch to **IN**. No other parts are needed. This has run a 220C for over 14 hours at a stretch, and through several minutes of solid amber (117 of 120 columns) with a firmware update over Wi-Fi, with no unexpected resets.
 
-```yaml
-esp32:
-  board: esp32dev
-  framework:
-    type: esp-idf
-uart:
-  tx_pin: GPIO17
-  rx_pin: GPIO16
-```
+**RS-232 build:** connect pin 6 to the XIAO's **5V** pin, and a **1000 µF capacitor** across 5V and GND, with its **stripe (−) to ground**. It covers the Wi-Fi bursts, which briefly draw more than 200 mA. This has run a 220C long-term.
 
-- `sign.yaml` needs both the `esp32:` section and the UART pins from you. Without them, ESPHome reports an error.
-- If your RS-485 transceiver needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
-- The BOOT button, its Button event and the antenna switch belong to the XIAO, so they're in [board-xiao-c6.yaml](../esphome/board-xiao-c6.yaml). Copy what you need from there.
+On either build:
 
-### Pinning a version, or using a fork
+- **Don't plug in USB while the XIAO is connected to the sign.** On the RS-232 build, the PC and the sign would feed each other. Seeed's schematic shows a diode that should prevent this with the 5V switch on IN, but that hasn't been tested. Update over Wi-Fi, or unplug the sign's cord first.
+- **Connect the cord before plugging the sign into the wall.** Connecting it live makes the capacitor draw a spike that could trip the sign's fuse. If that happens, data still works, but the ESP32 needs USB power unless the fuse resets itself.
 
-By default your device follows this repo's `master`. The package has two halves, the YAML and its C++ helpers, so to pin a version or use a fork, set both to the same place:
+**If it restarts by itself,** Uptime drops back to 0. Reset reason may say Brownout or just power-on. Try these in turn:
 
-```yaml
-substitutions:
-  alpha_sign_source: github://YOUR-NAME/esphome-alpha-sign@YOUR-REF # the C++ helpers
+1. On Seeed's board, add a 1000 µF capacitor across 5V and GND, stripe to GND.
+2. Lower the Wi-Fi power in your device YAML:
 
-packages:
-  alpha_sign:
-    url: https://github.com/YOUR-NAME/esphome-alpha-sign # the YAML
-    ref: YOUR-REF # a branch, a tag or a full commit hash
-```
+   ```yaml
+   wifi:
+     output_power: 10dB
+   ```
 
-### Debugging tools
-
-[esphome/debug.yaml](../esphome/debug.yaml) adds a `send_command` action that sends the sign any [protocol command](protocol-notes.md) and a **Sign reply** sensor that shows its answer. They're for checking what the sign actually stored: for example, `B0` reads the priority file and `F$` the file table. To add them, list the file in your device's package:
-
-```yaml
-    files: [esphome/xiao-c6-rs485.yaml, esphome/debug.yaml]
-```
-
-Nothing runs until you call the action, so it's fine to leave them in. The only standing cost is under 1 KB of RAM for a larger receive buffer.
+3. Power the ESP32 from USB instead.
 
 ## What you get in Home Assistant
 
@@ -113,9 +61,9 @@ Nothing runs until you call the action, so it's fine to leave them in. The only 
 | **Speaker** (switch) | Off by default. Needed for beeps. |
 | **Sign online** (binary sensor) | The ESP32 reads the sign's date every 60 s; off means no valid reply. |
 | **Button** (event) | Fires `press` when the XIAO's BOOT button is pressed. The press also [dismisses a timed message](#timed-messages-and-the-display-switch) on the sign. |
-| Send test message, Sync clock, Beep, Restart (buttons) | |
-| Wi-Fi signal, Uptime, Reset reason (diagnostics) | Uptime and Reset reason make brownouts visible when powered from the sign. |
-| External antenna (config switch) | Switches the XIAO to its U.FL antenna connector. |
+| **Send test message**, **Sync clock**, **Beep**, **Restart** (buttons) | Send test message replaces the sign's message until the Message box is next sent. |
+| **Wi-Fi signal**, **Uptime**, **Reset reason** (diagnostics) | Uptime shows whether the ESP32 has [restarted by itself](#power-from-the-sign). |
+| **External antenna** (config switch) | Switches the XIAO to its U.FL antenna connector. |
 
 The examples below use the entity IDs you get with the package's default names (`switch.alpha_sign_display`, `text.alpha_sign_value_1`, …). If you renamed the device in Home Assistant, or it had another name before, yours may differ: check under Settings → Devices & services → Entities.
 
@@ -174,8 +122,6 @@ The firmware stores these pictures in the sign when it starts (about half a minu
 
 The arrows are `arrow-up`, `arrow-up-right`, `arrow-right` and so on around to `arrow-up-left`. Home Assistant's weather conditions work as names too (`sunny`, `clear-night`, `partlycloudy`, `cloudy`, `rainy`, `snowy`, `snowy-rainy`, `hail`, `lightning`, `lightning-rainy`, `windy`, `windy-variant` and `exceptional`), so a template can write `{icon:{{ states('weather.forecast_home') }}}`. An unknown name shows as typed. The pictures live in `src/alpha_sign/codes.py`; [tools/icon_sheet.py](../tools/icon_sheet.py) redraws this sheet after a change.
 
-This works on the 220C, in the middle of a line of text.
-
 ### Timed messages and the Display switch
 
 Both use the sign's **priority file**, a built-in message slot that shows on top of everything else and needs no setup. Clearing it brings back the normal message, so the Message box's text is never rewritten.
@@ -186,11 +132,13 @@ Both use the sign's **priority file**, a built-in message slot that shows on top
 
 Only one timed message shows at a time: a new one replaces the last, and `clear_message` clears whichever is showing.
 
-Pressing the XIAO's **BOOT** button does the same as `clear_message`, right on the device, so it works even when Home Assistant is down. It also fires the Button event, so an automation can mark whatever the alert was about as done (see the laundry example below). Don't hold BOOT while the board powers up or restarts: that starts it in flashing mode.
+Pressing the XIAO's **BOOT** button does the same as `clear_message`, right on the device, so it works even when Home Assistant is down. It also fires the Button event, so an automation can mark whatever the alert was about as done (see the [laundry example](#an-alert-that-stays-until-its-handled)). Don't hold BOOT while the board powers up or restarts: that starts it in flashing mode.
 
-The priority file is in the protocol manual for every Alpha sign, and it works on the 220C. `alpha-send "TEST" --priority` and `alpha-send --clear-priority` try it from a PC.
+To try the priority file from a PC, use `alpha-send "TEST" --priority` and `alpha-send --clear-priority`.
 
-Blank the sign at bedtime. Here bedtime starts when everyone who's home has their phone on its charger in the evening, and ends when one of them unplugs. Put that in one **Bedtime** helper so other automations can use it too, and a new phone means editing one line. Under Settings → Devices & services → Helpers → Template → Binary sensor, name it **Bedtime**, with this state template:
+### Blank the sign at bedtime
+
+Here, bedtime starts when everyone who's home has their phone on its charger in the evening, and ends when one of them unplugs. Put that in one **Bedtime** helper so other automations can use it too, and a new phone means editing one line. Under Settings → Devices & services → Helpers → Template → Binary sensor, name it **Bedtime**, with this state template:
 
 ```jinja
 {#- Bedtime starts once everyone who's home has their phone plugged in
@@ -250,9 +198,9 @@ actions:
 
 For a fixed bedtime instead, trigger on `time` (`at: "23:00:00"`) and turn the Display off.
 
-### A dashboard with alerts
+### A dashboard
 
-A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. Alerts are timed `show_message`s on top, and `clear_message` ends them.
+A pattern that works well: the Message box holds a dashboard that the sign pages through by itself, with the Mode select on **hold**, so Home Assistant doesn't need a rotation timer. The dashboard's live numbers go in the Value entities, so updating them doesn't blank the sign or restart the pages. [Alerts](#an-alert-that-stays-until-its-handled) are timed `show_message`s on top, and `clear_message` ends them.
 
 This dashboard shows the weather on one page (a [weather icon](#icons), `28F`, then an arrow for where the wind is blowing and `12-20MPH`, sustained and gusts), the song playing on a speaker, and a Christmas countdown in December. `weather.forecast_home` is the Met.no weather that Home Assistant sets up by default; any weather entity works. Set the Mode select to **hold** first, then run the automation once from its menu (⋮ → Run actions) so the dashboard shows right away:
 
@@ -340,7 +288,9 @@ actions:
 
 The sign shows anything outside plain ASCII as `?`, so it's `28F`, not `28°F`. A page fits about 20 characters in hold mode. `{speed1}` keeps each page up longer, the countdown snows in with `{mode:snow}`, and the icons only rewrite the Message when the condition or the wind's direction (to the nearest 45°) changes. While the kitchen speaker plays, the song scrolls by between the weather and the countdown; a new song updates Value 3 in place, and only starting or stopping the music rewrites the Message.
 
-An alert driven by a toggle helper. Create one under Settings → Devices & services → Helpers → Toggle, named **Laundry done** (`input_boolean.laundry_done`), and have your washer automations set it:
+### An alert that stays until it's handled
+
+This one shows LAUNDRY DONE! until someone empties the washer. It's driven by a toggle helper. Create one under Settings → Devices & services → Helpers → Toggle, named **Laundry done** (`input_boolean.laundry_done`), and have your washer automations set it:
 
 ```yaml
 # When a load starts (clears a leftover alert from the last load)
@@ -404,27 +354,63 @@ actions:
               seconds: 14400
 ```
 
-## Power from the sign
+## Going further
 
-The sign's RJ12 pin 6 supplies +5 V (fused, 200 mA), which can power the ESP32, so each sign needs just one cable. It works on both builds:
+### Changing the pins
 
-- **RS-232 build**, with a 1000 µF capacitor: has run a 220C this way long-term.
-- **RS-485 build** on Seeed's board, with no added capacitor: ran a 220C through several minutes of solid amber (117 of 120 columns), including a firmware update over Wi-Fi, with no unexpected resets.
+Your device YAML overrides the package, so list only what differs:
 
-**On Seeed's RS485 board (V1.2):**
+```yaml
+uart:
+  tx_pin: D8
+  rx_pin: D9
+```
 
-- Set the board's 5V switch to **IN**.
-- Wire RJ12 pin 6 to the **5V** screw terminal, not the 12V one next to it.
+### Other ESP32 boards
 
-**On the RS-232 build:** wire RJ12 pin 6 to the XIAO's **5V** pin, and a **1000 µF capacitor** across 5V and GND with its **stripe (−) to ground**. It covers the Wi-Fi transmit bursts, which briefly draw more than the sign's 200 mA.
+You don't need to fork the repo. [esphome/sign.yaml](../esphome/sign.yaml) is everything about the sign with no hardware in it, so list that and describe your board in the device YAML. This is for a classic ESP32 DevKit (it compiles, but hasn't been run on a sign):
 
-**On either build:**
+```yaml
+    files: [esphome/sign.yaml]
+```
 
-- **Don't plug USB into the XIAO while it's connected to the sign.** On the RS-232 build, the XIAO's 5V pin is tied to USB power, so the PC and the sign would feed each other. Seeed's schematic shows a diode at the 5V terminal that should prevent this with the switch on IN, but that hasn't been tested. Flash over USB first with the sign cable unplugged; after that, update over Wi-Fi.
-- **Power up in this order:** connect the cord while the sign is unplugged from the wall, then plug the sign in. Hot-plugging a discharged 1000 µF capacitor onto pin 6 draws a current spike that could trip the sign's fuse.
-- **If it browns out** (Uptime keeps resetting; Reset reason may say Brownout or just power-on): on Seeed's board, add a 1000 µF capacitor across the 5V and GND terminals. On either build, you can also add `wifi: output_power: 10dB` and `power_save_mode: light` to your device YAML, or power the ESP32 from USB instead.
+```yaml
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+uart:
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+```
 
-If the fuse does trip, data still works and nothing is damaged, but that sign then needs USB power if the fuse isn't self-resetting.
+- `sign.yaml` needs both the `esp32:` section and the UART pins from you. Without them, ESPHome reports an error.
+- If your RS-485 transceiver needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
+- The BOOT button, its Button event and the antenna switch belong to the XIAO, so they're in [board-xiao-c6.yaml](../esphome/board-xiao-c6.yaml). Copy what you need from there.
+
+### Pinning a version, or using a fork
+
+By default your device follows this repo's `master`. The package has two halves, the YAML and its C++ helpers, so to pin a version or use a fork, set both to the same place:
+
+```yaml
+substitutions:
+  alpha_sign_source: github://YOUR-NAME/esphome-alpha-sign@YOUR-REF # the C++ helpers
+
+packages:
+  alpha_sign:
+    url: https://github.com/YOUR-NAME/esphome-alpha-sign # the YAML
+    ref: YOUR-REF # a branch, a tag or a full commit hash
+```
+
+### Debugging tools
+
+[esphome/debug.yaml](../esphome/debug.yaml) adds a `send_command` action that sends the sign any [protocol command](protocol-notes.md) and a **Sign reply** sensor that shows its answer. They're for checking what the sign actually stored: for example, `B0` reads the priority file and `F$` the file table. To add them, list the file in your device's package:
+
+```yaml
+    files: [esphome/xiao-c6-rs485.yaml, esphome/debug.yaml]
+```
+
+Nothing runs until you call the action, so it's fine to leave them in. The only standing cost is under 1 KB of RAM for a larger receive buffer.
 
 ## How it's built
 

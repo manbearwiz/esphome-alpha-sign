@@ -55,7 +55,7 @@ So a controller only has to restore the clock and the speaker setting, not the m
 
 ## The priority TEXT file
 
-Label `"0"` is a built-in 125-byte TEXT file that needs no memory setup. Writing to it makes the sign show only that message; writing it with no message (`"A0"`) makes the sign go back to its other files. That's a clean way to show an alert without touching the normal message, and the ESPHome component uses it for timed messages and the Display switch. It's in the manual for every Alpha sign but **hasn't been tested on a 220C yet**.
+Label `"0"` is a built-in 125-byte TEXT file that needs no memory setup. Writing to it makes the sign show only that message; writing it with no message (`"A0"`) makes the sign go back to its other files. That's a clean way to show an alert without touching the normal message, and the ESPHome component uses it for timed messages and the Display switch. It's in the manual for every Alpha sign, and it works on the 220C.
 
 ## Inline codes
 
