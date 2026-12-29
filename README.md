@@ -29,9 +29,9 @@ data:
 
 1. **Parts** ([parts.md](docs/parts.md)): a Seeed XIAO ESP32-C6, Seeed's ready-made RS485 expansion board for it, and a 6-wire RJ12 cord.
 2. **Wiring** ([wiring.md](docs/wiring.md#rs-485-from-a-xiao-esp32-c6)): plug the XIAO into the board and put three of the cord's wires in its screw terminals, or four to [power it from the sign](docs/esphome.md#power-from-the-sign). No soldering.
-3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add [rs485.yaml](docs/esphome.md#rs-485) to its package and your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
+3. **Firmware** ([esphome.md](docs/esphome.md)): paste [example-device.yaml](esphome/example-device.yaml) into the ESPHome dashboard, add your Wi-Fi and API key to its secrets, and flash. The rest of the config is pulled from this repo, so fixes reach your sign the next time you click Install.
 
-**RS-232 works too,** with a MAX3232 level shifter instead of the RS485 board: see the [parts](docs/parts.md#the-rs-232-build) and [wiring](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart). It takes some soldering, but it's the build with the most testing so far.
+**RS-232 works too,** with a MAX3232 level shifter instead of the RS485 board: see the [parts](docs/parts.md#the-rs-232-build) and [wiring](docs/wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-uart), and list the `xiao-c6-rs232.yaml` [build](docs/esphome.md#install). It takes some soldering, but it's the build with the most testing so far.
 
 Use one controller per sign. They're cheap, and each sign gets its own message.
 

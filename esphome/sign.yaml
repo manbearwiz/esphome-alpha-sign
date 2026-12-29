@@ -1,0 +1,418 @@
+# An Alpha 220C sign in Home Assistant: every entity, action and script, and nothing about the
+# hardware it runs on. That comes from the file that includes this one: xiao-c6-rs485.yaml or
+# xiao-c6-rs232.yaml, or your own device YAML for another board (docs/esphome.md, "Other ESP32
+# boards"). Whichever it is must supply `esp32:` and the UART's tx_pin and rx_pin.
+#
+# This is part of a remote package: devices pull it from GitHub, so don't paste it into the
+# dashboard. Each device's own YAML (see example-device.yaml) sets the name, Wi-Fi and API key, and
+# can override anything here. The protocol helpers (components/alpha_sign) are fetched the same way.
+# Keep this file free of secrets, and of anything specific to one device or one board.
+
+substitutions: # defaults; each device sets its own
+  name: alpha-sign
+  friendly_name: Alpha Sign
+  # Where the C++ helpers come from. If your package's url or ref isn't this repo's master, set this
+  # to match, or you'll get this YAML with master's helpers.
+  alpha_sign_source: github://manbearwiz/esphome-alpha-sign@master
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    priority: -100
+    then:
+      - delay: 5s
+      - script.execute: setup_sign
+      - script.wait: setup_sign
+      - script.execute: poll_sign
+
+external_components:
+  - source: ${alpha_sign_source}
+    components: [alpha_sign]
+    refresh: 0s # always pull the latest while we're developing; raise to 1d later
+
+alpha_sign: # loads the alpha_sign:: helpers used in the lambdas below
+
+logger:
+
+api: # the device's YAML adds the encryption key
+  # Home Assistant actions: esphome.<name>_show_message, _clear_message and _beep
+  # (with the default name: esphome.alpha_sign_show_message).
+  actions:
+    - action: show_message
+      description: Show a message on the sign, optionally for a limited time.
+      variables:
+        message:
+          type: string
+          description: Text to show (up to 250 characters, or 125 with seconds). "|" starts a new page; {red}, {flash} etc. style it.
+          example: DOORBELL
+        mode:
+          type: string
+          default: ""
+          description: Display mode, e.g. hold, flash, scroll, rotate, sparkle. Empty = the Mode select.
+          example: flash
+        color:
+          type: string
+          default: ""
+          description: Color, e.g. red, green, amber, rainbow1. Empty = the Color select.
+          example: red
+        seconds:
+          type: int
+          default: 0
+          description: Show it on top of the Message box for this many seconds. 0 = replace the Message box.
+          example: "30"
+      then:
+        # Action strings arrive as StringRef (not null-terminated): convert with .str().
+        - lambda: |-
+            std::string m = mode.str(), c = color.str();
+            if (!m.empty() && !alpha_sign::is_mode(m))
+              ESP_LOGW("alpha", "Unknown mode '%s', using rotate", m.c_str());
+            if (!c.empty() && !alpha_sign::is_color(c))
+              ESP_LOGW("alpha", "Unknown color '%s', using auto", c.c_str());
+        - script.stop: revert_message
+        - if:
+            condition:
+              lambda: return seconds > 0;
+            then:
+              # In the priority file, on top of the Message box (which isn't touched), then revert.
+              - script.execute:
+                  id: send_cmd
+                  cmd: !lambda |-
+                    std::string m = mode.str(), c = color.str();
+                    return alpha_sign::write_priority(message.str(), m.empty() ? id(sign_mode) : m,
+                                                      c.empty() ? id(sign_color) : c);
+              - script.execute:
+                  id: revert_message
+                  delay_ms: !lambda return seconds * 1000;
+            else:
+              # Replaces the Message box, and turns the display back on.
+              - script.execute:
+                  id: send_cmd
+                  cmd: !lambda |-
+                    std::string m = mode.str(), c = color.str();
+                    return alpha_sign::write_text(message.str(), m.empty() ? id(sign_mode) : m,
+                                                  c.empty() ? id(sign_color) : c);
+              - lambda: |-
+                  id(message_box).publish_state(message.str());
+                  id(display_switch).publish_state(true);
+              - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
+    # End a timed show_message now: back to the Message box, or to blank if the Display is off.
+    - action: clear_message
+      then:
+        - script.execute: dismiss_message
+    - action: beep
+      then:
+        - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
+
+ota:
+  - platform: esphome
+    encryption: {} # reuses the api key
+
+# The sign: 9600 baud, 8N1. The pins depend on the board and wiring, so they aren't set here.
+uart:
+  id: sign_uart
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      then:
+        - script.execute: sync_clock
+    on_time:
+      - seconds: 0
+        minutes: 0
+        then:
+          - script.execute: sync_clock # hourly, to correct drift and DST
+
+globals:
+  - id: sign_mode
+    type: std::string
+    restore_value: false
+    initial_value: '"hold"'
+  - id: sign_color
+    type: std::string
+    restore_value: false
+    initial_value: '"auto"'
+  # True while waiting for the sign's answer to a read. The sign drops a write that arrives while
+  # it's answering, so send_cmd holds writes until then.
+  - id: reading
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+script:
+  # Every write goes through here, one at a time, with a gap so the sign can keep up.
+  - id: send_cmd
+    mode: queued
+    max_runs: 10
+    parameters:
+      cmd: string
+    then:
+      - wait_until:
+          lambda: return !id(reading);
+      - lambda: alpha_sign::send(id(sign_uart), cmd);
+      - delay: 300ms
+
+  # The Message box's text lives in TEXT file A. Timed messages and the Display switch use the
+  # priority file on top of it, so file A only changes when the Message box, Mode or Color does.
+  - id: resend_message
+    then:
+      - if:
+          condition:
+            lambda: return !id(message_box).state.empty();
+          then:
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda return alpha_sign::write_text(id(message_box).state, id(sign_mode), id(sign_color));
+
+  # Put the priority file in its resting state: a blank page while the Display switch is off
+  # (the 220C has no standby command, but the LEDs are most of its power draw), else cleared.
+  - id: restore_priority
+    then:
+      - if:
+          condition:
+            switch.is_off: display_switch
+          then:
+            - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_priority(" ", "hold", "auto");' }
+          else:
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
+
+  # End a timed show_message.
+  - id: revert_message
+    mode: restart
+    parameters:
+      delay_ms: int
+    then:
+      - delay: !lambda return delay_ms;
+      - script.execute: restore_priority
+
+  # End a timed show_message now, from clear_message or a button on the board.
+  - id: dismiss_message
+    then:
+      - script.stop: revert_message
+      - script.execute: restore_priority
+
+  - id: sync_clock
+    then:
+      - if:
+          condition:
+            lambda: return id(ha_time).now().is_valid();
+          then:
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda |-
+                  auto t = id(ha_time).now();
+                  return alpha_sign::set_time(t.hour, t.minute);
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda |-
+                  auto t = id(ha_time).now();
+                  return alpha_sign::set_date(t.month, t.day_of_month, t.year);
+            - script.execute:
+                id: send_cmd
+                cmd: !lambda return alpha_sign::set_day_of_week(id(ha_time).now().day_of_week);
+
+  # Put the sign in a known state: set up its files (which erases them), then send everything
+  # again. At boot, and after a power cut, since the sign may have been off when the ESP32 booted.
+  # (A power cut also loses the clock and turns the speaker back on.)
+  - id: setup_sign
+    mode: single
+    then:
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::memory_config(); }
+      - script.wait: send_cmd
+      - delay: 1s # the sign needs a moment after a new file table
+      # The {icon:NAME} pictures, one at a time (the sign goes blank while each is written). Right
+      # after a new file table the sign drops pictures that come too quickly: 0.3 s apart, only
+      # the first 8 of 20 stuck.
+      - repeat:
+          count: !lambda return alpha_sign::ICON_COUNT;
+          then:
+            - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::write_icon(iteration); }
+            - script.wait: send_cmd
+            - delay: 1s
+      - script.execute: resend_message
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', id(value_1).state);" }
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', id(value_2).state);" }
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('3', id(value_3).state);" }
+      - script.execute: restore_priority
+      - script.execute: sync_clock
+      - script.execute:
+          id: send_cmd
+          cmd: !lambda return alpha_sign::speaker(id(speaker).state);
+      - script.wait: send_cmd
+
+  # Ask the sign for its date: proves it's answering, and 01/01/98 means it lost power.
+  - id: poll_sign
+    mode: single
+    then:
+      - script.wait: send_cmd
+      - wait_until: # another read (debug.yaml's send_command) is waiting for its answer
+          lambda: return !id(reading);
+      - lambda: |-
+          id(reading) = true;
+          alpha_sign::drain(id(sign_uart));
+          alpha_sign::send(id(sign_uart), alpha_sign::read_date());
+      - delay: 1500ms
+      - lambda: |-
+          id(reading) = false;
+          std::string data;
+          bool ok = alpha_sign::parse_reply(alpha_sign::drain(id(sign_uart)), data);
+          id(sign_online).publish_state(ok);
+          if (!ok) {
+            ESP_LOGW("alpha", "No valid reply from the sign");
+          } else if (data == std::string("E;") + alpha_sign::POWER_ON_DATE) {
+            ESP_LOGW("alpha", "Sign clock reads 01/01/98 (power cut?); setting it up again");
+            id(setup_sign).execute();
+          } else {
+            ESP_LOGD("alpha", "Sign date reply: %s", data.c_str());
+          }
+
+interval:
+  - interval: 60s
+    then:
+      - script.execute: poll_sign
+
+text:
+  - platform: template
+    name: Message
+    id: message_box
+    mode: text
+    max_length: 250 # + the mode and color header fits TEXT file A (256 bytes)
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action: # hidden under the priority file while the Display is off or a timed message is up
+      - script.execute:
+          id: send_cmd
+          cmd: !lambda return alpha_sign::write_text(x, id(sign_mode), id(sign_color));
+  # Short values that change often (a temperature, a countdown). The Message box shows them with
+  # {value1} to {value3}, and changing one updates it in place: no blank, and no restart of the pages.
+  - platform: template
+    name: Value 1
+    id: value_1
+    mode: text
+    max_length: 125
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('1', x);" }
+  - platform: template
+    name: Value 2
+    id: value_2
+    mode: text
+    max_length: 125
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('2', x);" }
+  - platform: template
+    name: Value 3
+    id: value_3
+    mode: text
+    max_length: 125
+    optimistic: true
+    restore_value: true
+    initial_value: ""
+    set_action:
+      - script.execute: { id: send_cmd, cmd: !lambda "return alpha_sign::write_string('3', x);" }
+
+select:
+  - platform: template
+    name: Mode
+    id: mode_select
+    optimistic: true
+    restore_value: true
+    initial_option: hold
+    options: [rotate, hold, flash, scroll, roll-up, roll-down, roll-left, roll-right,
+              wipe-up, wipe-down, wipe-left, wipe-right, auto, roll-in, roll-out, wipe-in,
+              wipe-out, compressed-rotate, twinkle, sparkle, snow, interlock, switch,
+              slide, spray, starburst, welcome, slot-machine, cycle-colors, thank-you, no-smoking,
+              dont-drink-drive, running-animal, fireworks, turbo-car, cherry-bomb]
+    on_value:
+      - lambda: id(sign_mode) = x;
+      - script.execute: resend_message
+  - platform: template
+    name: Color
+    id: color_select
+    optimistic: true
+    restore_value: true
+    initial_option: auto
+    options: [auto, red, green, amber, dim-red, dim-green, brown, orange, yellow,
+              rainbow1, rainbow2, mix]
+    on_value:
+      - lambda: id(sign_color) = x;
+      - script.execute: resend_message
+
+switch:
+  # Off blanks the sign (e.g. overnight) with a blank priority message; on clears it. show_message
+  # still gets through: a timed one goes back to blank afterwards, an untimed one turns this on.
+  - platform: template
+    name: Display
+    id: display_switch
+    icon: mdi:billboard
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    # (These run before the switch's state changes, so they can't use restore_priority.)
+    turn_on_action:
+      - script.stop: revert_message
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::clear_priority(); }
+    turn_off_action:
+      - script.stop: revert_message
+      - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_priority(" ", "hold", "auto");' }
+  - platform: template
+    name: Speaker
+    id: speaker
+    icon: mdi:volume-high
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::speaker(true); }
+    turn_off_action:
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::speaker(false); }
+
+button:
+  - platform: template
+    name: Send test message
+    on_press:
+      - script.execute: { id: send_cmd, cmd: !lambda 'return alpha_sign::write_text("HELLO FROM ESPHOME", "hold", "green");' }
+  - platform: template
+    name: Sync clock
+    on_press:
+      - script.execute: sync_clock
+  - platform: template
+    name: Beep
+    icon: mdi:bullhorn
+    on_press:
+      - script.execute: { id: send_cmd, cmd: !lambda return alpha_sign::beep(); }
+  - platform: restart
+    name: Restart
+
+binary_sensor:
+  - platform: template
+    name: Sign online
+    id: sign_online
+    device_class: connectivity
+    entity_category: diagnostic
+sensor:
+  - platform: wifi_signal
+    name: Wi-Fi signal
+    update_interval: 60s
+  # Uptime + reset reason make brownouts visible (e.g. when powered from the sign's pin 6):
+  # uptime drops back to 0 and the reset reason says "Brownout".
+  - platform: uptime
+    name: Uptime
+    update_interval: 60s
+
+debug:
+  update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: Reset reason

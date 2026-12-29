@@ -12,8 +12,6 @@ The sign's jack carries both RS-485 and RS-232, and either works.
 - **Seeed RS485 expansion board for XIAO** (V1.2). The XIAO plugs into it.
 - A short 6-wire RJ12 cord with one plug cut off; three wires go in the board's screw terminals ([wiring](wiring.md#rs-485-from-a-xiao-esp32-c6)).
 
-The config needs [one more file](#rs-485) for it.
-
 **RS-232** has had the most testing, and costs about $15 per sign:
 
 - **Seeed XIAO ESP32-C6**, as above.
@@ -29,8 +27,19 @@ RS-232 wiring is in [wiring.md](wiring.md#from-an-esp32-or-a-raspberry-pis-gpio-
 
 The config comes in two parts:
 
-- [esphome/alpha-sign.yaml](../esphome/alpha-sign.yaml) is a **remote package** with all the logic. Your device pulls it from this repo, so fixes reach your sign the next time you click Install.
-- [esphome/example-device.yaml](../esphome/example-device.yaml) is the short file you paste into the dashboard: a name, Wi-Fi, an API key and a pointer to the package.
+- [esphome/example-device.yaml](../esphome/example-device.yaml) is the short file you paste into the dashboard: a name, Wi-Fi, an API key and a pointer to a build.
+- Everything else is a **remote package** that your device pulls from this repo, so fixes reach your sign the next time you click Install.
+
+List one build in your device's `files:`
+
+| Build | For |
+|---|---|
+| [xiao-c6-rs485.yaml](../esphome/xiao-c6-rs485.yaml) | XIAO ESP32-C6 on Seeed's RS485 expansion board |
+| [xiao-c6-rs232.yaml](../esphome/xiao-c6-rs232.yaml) | XIAO ESP32-C6 with a MAX3232 level shifter |
+
+```yaml
+    files: [esphome/xiao-c6-rs485.yaml]
+```
 
 1. In the ESPHome dashboard, create a device and replace its YAML with `example-device.yaml`. Change `name` and `friendly_name`.
 2. Add `wifi_ssid`, `wifi_password` and `alpha_sign_api_key` to your ESPHome secrets ([secrets.yaml.example](../esphome/secrets.yaml.example) shows how to generate a key).
@@ -47,36 +56,27 @@ uart:
 
 For more signs, add one device per sign, each with its own `name`.
 
-### RS-485
-
-The package is set up for the RS-232 wiring. For Seeed's RS485 expansion board, add [esphome/rs485.yaml](../esphome/rs485.yaml) to your device's package, after `alpha-sign.yaml`:
-
-```yaml
-    files: [esphome/alpha-sign.yaml, esphome/rs485.yaml]
-```
-
-The order matters: listed first, it's silently ignored. It only moves the UART to the pins that board uses. Everything else is the same. With a different RS-485 board, set the pins in your device YAML as above. If the board needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
-
 ### Other ESP32 boards
 
-You don't need to fork the repo. Change the board and pins in your device YAML, and drop what only the XIAO ESP32-C6 has. This is for a classic ESP32 DevKit (it compiles, but hasn't been run on a sign):
+You don't need to fork the repo. [esphome/sign.yaml](../esphome/sign.yaml) is everything about the sign with no hardware in it, so list that and describe your board in the device YAML. This is for a classic ESP32 DevKit (it compiles, but hasn't been run on a sign):
+
+```yaml
+    files: [esphome/sign.yaml]
+```
 
 ```yaml
 esp32:
   board: esp32dev
-logger:
-  hardware_uart: UART0
+  framework:
+    type: esp-idf
 uart:
   tx_pin: GPIO17
   rx_pin: GPIO16
-switch: # the XIAO's antenna switch
-  - id: !remove rf_switch_enable
-  - id: !remove external_antenna
-binary_sensor:
-  - id: !extend boot_button
-    pin:
-      number: GPIO0
 ```
+
+- `sign.yaml` needs both the `esp32:` section and the UART pins from you. Without them, ESPHome reports an error.
+- If your RS-485 transceiver needs a direction (DE) pin, add `flow_control_pin` under `uart:`.
+- The BOOT button, its Button event and the antenna switch belong to the XIAO, so they're in [board-xiao-c6.yaml](../esphome/board-xiao-c6.yaml). Copy what you need from there.
 
 ### Pinning a version, or using a fork
 
@@ -97,7 +97,7 @@ packages:
 [esphome/debug.yaml](../esphome/debug.yaml) adds a `send_command` action that sends the sign any [protocol command](protocol-notes.md) and a **Sign reply** sensor that shows its answer. They're for checking what the sign actually stored: for example, `B0` reads the priority file and `F$` the file table. To add them, list the file in your device's package:
 
 ```yaml
-    files: [esphome/alpha-sign.yaml, esphome/debug.yaml]
+    files: [esphome/xiao-c6-rs485.yaml, esphome/debug.yaml]
 ```
 
 Nothing runs until you call the action, so it's fine to leave them in. The only standing cost is under 1 KB of RAM for a larger receive buffer.

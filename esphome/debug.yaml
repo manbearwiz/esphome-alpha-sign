@@ -1,7 +1,6 @@
-# Optional debugging tools for alpha-sign.yaml: send the sign any protocol command from Home
-# Assistant and see its answer, without a firmware update per experiment. Add it after
-# alpha-sign.yaml in the device's package (see example-device.yaml). It does nothing until
-# send_command is called.
+# Optional debugging tools: send the sign any protocol command from Home Assistant and see its
+# answer, without a firmware update per experiment. Add it to the files in the device's package
+# (see example-device.yaml). It does nothing until send_command is called.
 
 api:
   actions:

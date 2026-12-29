@@ -1,0 +1,14 @@
+# Complete build: a Seeed XIAO ESP32-C6 on Seeed's RS485 expansion board for XIAO (V1.2).
+# List this file in your device's package (see example-device.yaml).
+#
+# Wiring: board A -> sign RJ12 pin 2, B -> pin 5, GND -> pin 1. The V1.2 board switches between
+# sending and receiving by itself, so there's no direction pin to set.
+
+packages:
+  sign: !include sign.yaml
+  board: !include board-xiao-c6.yaml
+
+uart:
+  id: sign_uart
+  tx_pin: D4
+  rx_pin: D5
